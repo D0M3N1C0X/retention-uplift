@@ -170,9 +170,23 @@ def _seg_key(r: list[float], labels: dict[int, str]) -> str:
             f"{'below' if under else 'at or above'} 0.90 of band, {labels[band]}")
 
 
+def tidy(x):
+    """Round floats to ten significant digits, so the file is the same on every Python version.
+
+    Python 3.12 made sum() of floats compensated, which changes the last digits against 3.10 and 3.11.
+    """
+    if isinstance(x, float):
+        return float(f"{x:.10g}")
+    if isinstance(x, dict):
+        return {k: tidy(v) for k, v in x.items()}
+    if isinstance(x, (list, tuple)):
+        return [tidy(v) for v in x]
+    return x
+
+
 def main() -> None:
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(run(), indent=2) + "\n", encoding="utf-8")
+    OUT.write_text(json.dumps(tidy(run()), indent=2) + "\n", encoding="utf-8")
     print(f"wrote {OUT.relative_to(ROOT)}")
 
 
