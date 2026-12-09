@@ -180,3 +180,15 @@ class TestFeatures(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestPublicTrial(unittest.TestCase):
+    def test_holm(self):
+        from retention_uplift.public_trial import holm
+        self.assertEqual([round(x, 3) for x in holm([0.026, 0.017, 0.062])], [0.052, 0.051, 0.062])
+
+    def test_published_overall_effect(self):
+        from retention_uplift.public_trial import summary
+        s = summary()
+        self.assertAlmostEqual(s["relative_reduction"], 1 / 3, places=3)
+        self.assertAlmostEqual(s["two_sided_p_from_ci"], 0.043, delta=0.002)

@@ -155,6 +155,45 @@ the EU AI Act, systems used to make decisions affecting work relationships are h
 [AI Act HR readiness kit](https://github.com/D0M3N1C0X/ai-act-hr-readiness-kit) for the questions a deployer has to
 answer.
 
+## The same question on a real trial
+
+[Bloom, Han and Liang (2024, *Nature*)](https://doi.org/10.1038/s41586-024-07500-2) randomised hybrid working,
+two days a week at home, among 1,612 engineers, marketing and finance staff at Trip.com in
+Shanghai: odd birthdays were offered it, even birthdays stayed in the office. Quits fell by a third. The paper
+publishes the effect by group; the individual records are public on Harvard Dataverse
+([doi:10.7910/DVN/6X4ZZL](https://doi.org/10.7910/DVN/6X4ZZL)) but this build reads only the published figures,
+copied to [`data/public/`](../data/public/tripcom_hybrid_quits.csv).
+
+| Group | People | Quit rate, office → hybrid | Change in points (95% interval) | p | Quits prevented per 1,000 employees if offered only to this group (±95%) |
+|---|---:|---:|---:|---:|---:|
+| All employees | 1,612 | 7.2% → 4.8% | -2.4 (-4.7 to -0.1) | 0.043 | 24 ± 23 |
+| Non-managers | 1,217 | 8.6% → 5.3% | -3.3 (-6.1 to -0.4) | 0.026 | 25 ± 22 |
+| Managers | 395 | 3.0% → 3.1% | +0.2 (-3.2 to +3.6) | 0.922 | 0 ± 8 |
+| Women | 570 | 9.2% → 4.2% | -5.0 (-9.1 to -0.9) | 0.017 | 18 ± 14 |
+| Men | 1,042 | 6.2% → 5.2% | -1.0 (-3.8 to +1.8) | 0.487 | 6 ± 18 |
+| Commute above 1.5 hours | 611 | 6.0% → 2.9% | -3.1 (-6.4 to +0.2) | 0.062 | 15 ± 16 |
+| Commute 1.5 hours or less | 648 | not published | -2.6 (-6.4 to +1.2) | 0.178 | 13 ± 20 |
+
+Read as a targeting problem:
+
+- **Offering hybrid work to non-managers only would have prevented as many quits as offering it to everyone**
+  (25 against 24 per 1,000):
+  managers barely quit and the programme did not change that. They are the trial's sure things.
+- **Offering it to women only** (35% of staff) would have captured
+  74% of the effect.
+- **None of the three subgroup findings survives a correction for testing three of them**: Holm-adjusted p-values
+  are 0.051 (women), 0.052 (non-managers) and
+  0.062 (long commutes). They are strong hypotheses for the next wave, not
+  established segments.
+- **The trial saw about 97 quits.** On the simulation above, a pilot of 1,000 people, with about
+  140 resignations and so more information than this trial, gives a flexible uplift model 35%
+  of the oracle against 48% for pre-named segments.
+  The paper's approach, a few groups named in advance, is the right one at this size.
+
+A programme that costs almost nothing, as hybrid work did here, is worth offering to everyone even when its effect is
+concentrated; targeting matters when each place costs money, as the stay plan does. Restricting a working arrangement
+by gender would in any case be direct sex discrimination under EU law (Directive 2006/54/EC): the subgroup tells you where the effect is, not whom to exclude.
+
 ## Limits
 
 - The effects are invented. The generator decides that stuck performers respond and engaged veterans do not; a real

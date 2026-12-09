@@ -31,6 +31,11 @@ modelling on a randomised pilot, and checks every model against a truth that onl
 | **At this organisation's size, uplift models lose to the risk score.** Over 30 simulated pilots: risk model 55% of the oracle, uplift forest 46%, T-learner 45%. | **Risk times the response of a few pre-named segments wins** (57%, better than risk in 20 of 30 pilots), and the uplift forest only overtakes everything at 30,000 people (66%). |
 | **The information is there**: the best rule on what an HR file records reaches 90% of the oracle. A single pilot is too small to learn it. | **One pilot overstates what any rule will deliver**, the oracle included: it estimates 31 resignations prevented per 1,000 where the truth is 20. Confirm before scaling. |
 
+**On a real trial** ([Trip.com's hybrid-work experiment](https://doi.org/10.1038/s41586-024-07500-2), 1,612
+people, published subgroup results): offering hybrid work to non-managers only would have prevented as many quits as
+offering it to everyone, but none of the three subgroup findings survives a Holm correction. With about 97 quits, the
+paper's few pre-named groups are the right method; a forest would have nothing to learn from.
+
 ![A model learns who to treat only when the pilot is large](reports/figures/02_pilot_size.svg)
 
 ## The models

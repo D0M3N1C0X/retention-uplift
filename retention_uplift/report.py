@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import json
 
-from . import viz
-from .simulate import ROOT
+from . import public_trial, viz
+from .simulate import ROOT, TARGET_BASE_RATE
 
 REPORTS = ROOT / "reports"
 FIG = REPORTS / "figures"
@@ -128,6 +128,15 @@ def build() -> str:
     all_losing = sum(1 for g in grid if g["net_all_true"] < 0)
     targeted_better = sum(1 for g in grid if g["net_true"] > g["net_all_true"])
 
+    pub = public_trial.summary()
+    pol = {x["offer_to"]: x for x in pub["policies"]}
+    prow = {x["group"]: x for x in pub["rows"]}
+    pub_table = "\n".join(
+        f"| {x['group']} | {x['n']:,} | "
+        + (f"{x['quit_control_pct']:.1f}% → {x['quit_treated_pct']:.1f}%" if x["quit_control_pct"] is not None else "not published")
+        + f" | {-x['diff_pct']:+.1f} ({-x['ci_high_pct']:+.1f} to {-x['ci_low_pct']:+.1f}) | {x['p_value']:.3f} | "
+        f"{round(pol[x['group']]['prevented_per_1000']) + 0:.0f} ± {pol[x['group']]['se_per_1000'] * 1.96:.0f} |"
+        for x in pub["rows"])
     women = r["population_women_share"]
     dg = r["drivers_by_gender"]
     countries = r["population_by_country"]
@@ -270,6 +279,39 @@ explainable to the people it leaves out. The pre-named segments are; a forest ne
 the EU AI Act, systems used to make decisions affecting work relationships are high-risk (Annex III, point 4); see the
 [AI Act HR readiness kit](https://github.com/D0M3N1C0X/ai-act-hr-readiness-kit) for the questions a deployer has to
 answer.
+
+## The same question on a real trial
+
+[Bloom, Han and Liang (2024, *Nature*)](https://doi.org/10.1038/s41586-024-07500-2) randomised hybrid working,
+two days a week at home, among {prow['All employees']['n']:,} engineers, marketing and finance staff at Trip.com in
+Shanghai: odd birthdays were offered it, even birthdays stayed in the office. Quits fell by a third. The paper
+publishes the effect by group; the individual records are public on Harvard Dataverse
+([doi:10.7910/DVN/6X4ZZL](https://doi.org/10.7910/DVN/6X4ZZL)) but this build reads only the published figures,
+copied to [`data/public/`](../data/public/tripcom_hybrid_quits.csv).
+
+| Group | People | Quit rate, office → hybrid | Change in points (95% interval) | p | Quits prevented per 1,000 employees if offered only to this group (±95%) |
+|---|---:|---:|---:|---:|---:|
+{pub_table}
+
+Read as a targeting problem:
+
+- **Offering hybrid work to non-managers only would have prevented as many quits as offering it to everyone**
+  ({pol['Non-managers']['prevented_per_1000']:.0f} against {pol['All employees']['prevented_per_1000']:.0f} per 1,000):
+  managers barely quit and the programme did not change that. They are the trial's sure things.
+- **Offering it to women only** ({pct(pol['Women']['share_of_workforce'], 0)} of staff) would have captured
+  {pct(pol['Women']['prevented_per_1000'] / pol['All employees']['prevented_per_1000'], 0)} of the effect.
+- **None of the three subgroup findings survives a correction for testing three of them**: Holm-adjusted p-values
+  are {pub['holm']['Women']:.3f} (women), {pub['holm']['Non-managers']:.3f} (non-managers) and
+  {pub['holm']['Commute above 1.5 hours']:.3f} (long commutes). They are strong hypotheses for the next wave, not
+  established segments.
+- **The trial saw about {pub['quits_total_approx']} quits.** On the simulation above, a pilot of 1,000 people, with about
+  {round(1000 * TARGET_BASE_RATE)} resignations and so more information than this trial, gives a flexible uplift model {pct(p['sizes']['1000']['models']['Uplift forest']['mean'], 0)}
+  of the oracle against {pct(p['sizes']['1000']['models']['Pre-named segments']['mean'], 0)} for pre-named segments.
+  The paper's approach, a few groups named in advance, is the right one at this size.
+
+A programme that costs almost nothing, as hybrid work did here, is worth offering to everyone even when its effect is
+concentrated; targeting matters when each place costs money, as the stay plan does. Restricting a working arrangement
+by gender would in any case be direct sex discrimination under EU law (Directive 2006/54/EC): the subgroup tells you where the effect is, not whom to exclude.
 
 ## Limits
 
