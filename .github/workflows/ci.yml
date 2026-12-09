@@ -31,6 +31,8 @@ jobs:
           python-version: ${{ matrix.python-version }}
       - name: Tests (standard library only)
         run: python3 -m unittest discover -s tests -v
+      - name: The browser page's engine gives Python's answers
+        run: node tests/js/check_engine.mjs
       - name: Simulate, analyse and report (no dependencies to install)
         run: python3 -m retention_uplift all
       - name: Check the outputs are reproducible from the seed

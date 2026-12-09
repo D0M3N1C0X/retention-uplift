@@ -55,10 +55,19 @@ Each is judged two ways: by inverse probability weighting on the pilot (what a r
 the generator's truth (what only a simulation can). A Monte Carlo over pilots of 1,000 to 30,000 people shows when a
 flexible model becomes worth it.
 
+## Try it on your own pilot
+
+[`web/`](web/) is a page an HR team opens in the browser: load the pilot (offered 1/0, resigned 1/0, anything known
+before), choose up to three segments named in advance, and get the average effect, the effect by segment with
+Holm-adjusted p-values, and resignations prevented and net value for each share of offers. The file never leaves the
+computer; the page's engine is held to the Python package's answers on every change. Open it locally with
+`python3 -m http.server -d web` and go to `localhost:8000`.
+
 ## Run it
 
 ```bash
-python3 -m unittest discover -s tests   # 25 tests, under a second
+python3 -m unittest discover -s tests   # 27 tests, under a second
+node tests/js/check_engine.mjs          # the browser engine against Python
 python3 -m retention_uplift all         # simulate, analyse, report: a few seconds
 python3 -m retention_uplift power       # the pilot-size Monte Carlo: about ten minutes
 ```
