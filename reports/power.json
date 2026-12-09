@@ -1,0 +1,165 @@
+{
+  "share_treated": 0.2,
+  "sizes": {
+    "1000": {
+      "pilots": 30,
+      "models": {
+        "Information ceiling": {
+          "mean": 0.900235031166267,
+          "sd": 0.013914187695351108,
+          "beats_risk": 30
+        },
+        "Risk model": {
+          "mean": 0.4889850591818366,
+          "sd": 0.04177016419973541,
+          "beats_risk": 0
+        },
+        "T-learner": {
+          "mean": 0.4076357806855403,
+          "sd": 0.058127838594734804,
+          "beats_risk": 1
+        },
+        "X-learner": {
+          "mean": 0.358241655452279,
+          "sd": 0.06995270033931034,
+          "beats_risk": 0
+        },
+        "Uplift forest": {
+          "mean": 0.34831976503666096,
+          "sd": 0.07091749382875373,
+          "beats_risk": 0
+        },
+        "Pre-named segments": {
+          "mean": 0.48061341579088557,
+          "sd": 0.13730694058843315,
+          "beats_risk": 17
+        },
+        "Risk x segment response": {
+          "mean": 0.48434410946988005,
+          "sd": 0.11101496520189653,
+          "beats_risk": 17
+        }
+      }
+    },
+    "3443": {
+      "pilots": 30,
+      "models": {
+        "Information ceiling": {
+          "mean": 0.8993619676023948,
+          "sd": 0.005191508551049468,
+          "beats_risk": 30
+        },
+        "Risk model": {
+          "mean": 0.546351385967034,
+          "sd": 0.025791366216045948,
+          "beats_risk": 0
+        },
+        "T-learner": {
+          "mean": 0.4549344252856406,
+          "sd": 0.06008892924799501,
+          "beats_risk": 0
+        },
+        "X-learner": {
+          "mean": 0.40952092642059607,
+          "sd": 0.07449348861234041,
+          "beats_risk": 0
+        },
+        "Uplift forest": {
+          "mean": 0.4644071142276677,
+          "sd": 0.0779137347808755,
+          "beats_risk": 3
+        },
+        "Pre-named segments": {
+          "mean": 0.5553852169181215,
+          "sd": 0.07108702239762069,
+          "beats_risk": 21
+        },
+        "Risk x segment response": {
+          "mean": 0.5666118454966477,
+          "sd": 0.06981038577128315,
+          "beats_risk": 20
+        }
+      }
+    },
+    "10000": {
+      "pilots": 12,
+      "models": {
+        "Information ceiling": {
+          "mean": 0.8985099359183418,
+          "sd": 0.003164606482050235,
+          "beats_risk": 12
+        },
+        "Risk model": {
+          "mean": 0.5703471687847377,
+          "sd": 0.020692526985330778,
+          "beats_risk": 0
+        },
+        "T-learner": {
+          "mean": 0.493475181147414,
+          "sd": 0.04655280808622913,
+          "beats_risk": 0
+        },
+        "X-learner": {
+          "mean": 0.45770960001626226,
+          "sd": 0.055450222091174985,
+          "beats_risk": 0
+        },
+        "Uplift forest": {
+          "mean": 0.5612471413860379,
+          "sd": 0.04598094930201279,
+          "beats_risk": 6
+        },
+        "Pre-named segments": {
+          "mean": 0.5826929383882103,
+          "sd": 0.05630545564268363,
+          "beats_risk": 8
+        },
+        "Risk x segment response": {
+          "mean": 0.6020470490169298,
+          "sd": 0.05630445233356981,
+          "beats_risk": 10
+        }
+      }
+    },
+    "30000": {
+      "pilots": 6,
+      "models": {
+        "Information ceiling": {
+          "mean": 0.8986937169746275,
+          "sd": 0.002357589569269484,
+          "beats_risk": 6
+        },
+        "Risk model": {
+          "mean": 0.5809215240873444,
+          "sd": 0.010101253752674096,
+          "beats_risk": 0
+        },
+        "T-learner": {
+          "mean": 0.5731453775837282,
+          "sd": 0.03291318999596221,
+          "beats_risk": 4
+        },
+        "X-learner": {
+          "mean": 0.552693393464673,
+          "sd": 0.02986439920957699,
+          "beats_risk": 0
+        },
+        "Uplift forest": {
+          "mean": 0.6569554579487249,
+          "sd": 0.025435541348527525,
+          "beats_risk": 6
+        },
+        "Pre-named segments": {
+          "mean": 0.6026156912752496,
+          "sd": 0.026232366883135398,
+          "beats_risk": 5
+        },
+        "Risk x segment response": {
+          "mean": 0.6337228796285804,
+          "sd": 0.019729890606062322,
+          "beats_risk": 6
+        }
+      }
+    }
+  }
+}

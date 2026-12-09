@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "retention-uplift"
+version = "0.1.0"
+description = "Who to keep, not who will leave: uplift models for retention on a randomised pilot, standard library only."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Domenico Perroni" }]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+retention-uplift = "retention_uplift.__main__:main"
+
+[tool.setuptools]
+packages = ["retention_uplift"]

@@ -1,0 +1,8 @@
+group,dimension,n,quit_control_pct,quit_treated_pct,diff_pct,ci_low_pct,ci_high_pct,p_value
+All employees,all,1612,7.20,4.80,2.40,0.0748,4.72,0.043
+Non-managers,role,1217,8.59,5.33,3.26,0.392,6.12,0.026
+Managers,role,395,2.96,3.13,-0.169,-3.57,3.23,0.922
+Women,gender,570,9.19,4.18,5.01,0.915,9.10,0.017
+Men,gender,1042,6.15,5.15,0.997,-1.82,3.81,0.487
+Commute above 1.5 hours,commute,611,6.00,2.89,3.11,-0.156,6.37,0.062
+Commute 1.5 hours or less,commute,648,,,2.61,-1.19,6.41,0.178

@@ -1,0 +1,1267 @@
+{
+  "n": 3443,
+  "treated": 1722,
+  "resigned": 441,
+  "rate_treated": 0.1097560976,
+  "rate_control": 0.1464264962,
+  "effect_estimate": -0.03667039866,
+  "effect_se": 0.0113739136,
+  "effect_ci": [
+    -0.05896326932,
+    -0.01437752801
+  ],
+  "true_rate_without": 0.1400000581,
+  "true_rate_with": 0.1107902585,
+  "true_effect": -0.02920969503,
+  "segments_true": {
+    "sure_thing": 2949,
+    "lost_cause": 373,
+    "persuadable": 115,
+    "sleeping_dog": 6
+  },
+  "mechanisms_true": {
+    "stuck performer": {
+      "n": 622,
+      "risk": 0.1447050161,
+      "effect": -0.07433974277
+    },
+    "general": {
+      "n": 1928,
+      "risk": 0.1008371369,
+      "effect": -0.008579657676
+    },
+    "underpaid": {
+      "n": 545,
+      "risk": 0.2474628991,
+      "effect": -0.0725086055
+    },
+    "already gone": {
+      "n": 186,
+      "risk": 0.291202043,
+      "effect": 0.0
+    },
+    "settled veteran": {
+      "n": 162,
+      "risk": 0.05289395062,
+      "effect": 0.01067351852
+    }
+  },
+  "named_segments": [
+    {
+      "segment": "<= 2 years since promotion, at or above 0.90 of band, engagement 50-74",
+      "n": 1272,
+      "rate_control": 0.1072555205,
+      "effect": -0.01791382771,
+      "ci": [
+        -0.0506259377,
+        0.01479828227
+      ],
+      "true_effect": -0.01139224057
+    },
+    {
+      "segment": "<= 2 years since promotion, at or above 0.90 of band, engagement 75+",
+      "n": 514,
+      "rate_control": 0.05714285714,
+      "effect": 0.03579394583,
+      "ci": [
+        -0.0094684599,
+        0.08105635156
+      ],
+      "true_effect": 0.0002849416342
+    },
+    {
+      "segment": "<= 2 years since promotion, at or above 0.90 of band, engagement < 50",
+      "n": 53,
+      "rate_control": 0.2,
+      "effect": -0.06956521739,
+      "ci": [
+        -0.2681423838,
+        0.129011949
+      ],
+      "true_effect": -0.03165584906
+    },
+    {
+      "segment": "<= 2 years since promotion, below 0.90 of band, engagement 50-74",
+      "n": 329,
+      "rate_control": 0.3253012048,
+      "effect": -0.1412521251,
+      "ci": [
+        -0.2340884884,
+        -0.04841576173
+      ],
+      "true_effect": -0.07933835866
+    },
+    {
+      "segment": "<= 2 years since promotion, below 0.90 of band, engagement < 50",
+      "n": 127,
+      "rate_control": 0.3571428571,
+      "effect": -0.1317907445,
+      "ci": [
+        -0.2905212937,
+        0.02693980477
+      ],
+      "true_effect": -0.05184700787
+    },
+    {
+      "segment": "> 2 years since promotion, at or above 0.90 of band, engagement 50-74",
+      "n": 827,
+      "rate_control": 0.1355140187,
+      "effect": -0.04779472045,
+      "ci": [
+        -0.09047944577,
+        -0.005109995125
+      ],
+      "true_effect": -0.04655879081
+    },
+    {
+      "segment": "> 2 years since promotion, at or above 0.90 of band, engagement 75+",
+      "n": 58,
+      "rate_control": 0.0,
+      "effect": 0.03571428571,
+      "ci": [
+        -0.03302434971,
+        0.1044529211
+      ],
+      "true_effect": -0.02181034483
+    },
+    {
+      "segment": "> 2 years since promotion, at or above 0.90 of band, engagement < 50",
+      "n": 182,
+      "rate_control": 0.2234042553,
+      "effect": -0.08704061896,
+      "ci": [
+        -0.1976368869,
+        0.02355564903
+      ],
+      "true_effect": -0.03951697802
+    },
+    {
+      "segment": "> 2 years since promotion, below 0.90 of band, engagement < 50",
+      "n": 60,
+      "rate_control": 0.3,
+      "effect": -0.06666666667,
+      "ci": [
+        -0.2898224833,
+        0.15648915
+      ],
+      "true_effect": -0.05322716667
+    }
+  ],
+  "risk_vs_true_risk_spearman": 0.5693264353,
+  "models": [
+    {
+      "model": "Risk model",
+      "spearman_true_effect": 0.3728224666,
+      "qini": 0.003983068022,
+      "qini_curve": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.05,
+          0.001549036693
+        ],
+        [
+          0.1,
+          0.003996114055
+        ],
+        [
+          0.15,
+          0.006252314132
+        ],
+        [
+          0.2,
+          0.008686332342
+        ],
+        [
+          0.25,
+          0.0121979978
+        ],
+        [
+          0.3,
+          0.01427944297
+        ],
+        [
+          0.35,
+          0.01364090332
+        ],
+        [
+          0.4,
+          0.01376806084
+        ],
+        [
+          0.45,
+          0.01308324931
+        ],
+        [
+          0.5,
+          0.01446840824
+        ],
+        [
+          0.55,
+          0.01415070619
+        ],
+        [
+          0.6,
+          0.01583019899
+        ],
+        [
+          0.65,
+          0.01525983909
+        ],
+        [
+          0.7,
+          0.01462904911
+        ],
+        [
+          0.75,
+          0.01742666279
+        ],
+        [
+          0.8,
+          0.01879124331
+        ],
+        [
+          0.85,
+          0.01921309466
+        ],
+        [
+          0.9,
+          0.01781199561
+        ],
+        [
+          0.95,
+          0.01886169549
+        ],
+        [
+          1.0,
+          0.01834052469
+        ]
+      ],
+      "by_share": [
+        {
+          "share": 0.1,
+          "prevented_estimate": 0.00872902271,
+          "prevented_se": 0.005600989365,
+          "prevented_true": 0.005844928841,
+          "net_value_true": -72294.32676,
+          "net_value_estimate": 65260.93898
+        },
+        {
+          "share": 0.2,
+          "prevented_estimate": 0.02094067882,
+          "prevented_se": 0.007567016322,
+          "prevented_true": 0.01115688934,
+          "net_value_true": -143834.0584,
+          "net_value_estimate": 149576.001
+        },
+        {
+          "share": 0.3,
+          "prevented_estimate": 0.03082338078,
+          "prevented_se": 0.008503134004,
+          "prevented_true": 0.01554455707,
+          "net_value_true": -224744.7345,
+          "net_value_estimate": 212778.4519
+        },
+        {
+          "share": 0.4,
+          "prevented_estimate": 0.03024907189,
+          "prevented_se": 0.009245374351,
+          "prevented_true": 0.01929112112,
+          "net_value_true": -317579.5829,
+          "net_value_estimate": -51515.64362
+        },
+        {
+          "share": 0.5,
+          "prevented_estimate": 0.03083654062,
+          "prevented_se": 0.009931283,
+          "prevented_true": 0.02190822248,
+          "net_value_true": -442240.0031,
+          "net_value_estimate": -222564.3847
+        }
+      ],
+      "share_of_oracle_20": 0.5514359263,
+      "top20_segments_true": {
+        "sure_thing": 498,
+        "lost_cause": 147,
+        "persuadable": 44,
+        "sleeping_dog": 0
+      },
+      "top20_women_share": 0.5791001451,
+      "top20_by_country": {
+        "IT": 0.259796807,
+        "PL": 0.3715529753,
+        "DE": 0.2133526851,
+        "ES": 0.1552975327
+      }
+    },
+    {
+      "model": "T-learner",
+      "spearman_true_effect": 0.2521297049,
+      "qini": 0.003073487398,
+      "qini_curve": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.05,
+          0.002891241782
+        ],
+        [
+          0.1,
+          0.005845794895
+        ],
+        [
+          0.15,
+          0.007436701347
+        ],
+        [
+          0.2,
+          0.009071320982
+        ],
+        [
+          0.25,
+          0.008554055447
+        ],
+        [
+          0.3,
+          0.009097695175
+        ],
+        [
+          0.35,
+          0.01063372532
+        ],
+        [
+          0.4,
+          0.01072172339
+        ],
+        [
+          0.45,
+          0.01265181609
+        ],
+        [
+          0.5,
+          0.01385132874
+        ],
+        [
+          0.55,
+          0.01296078041
+        ],
+        [
+          0.6,
+          0.01517170795
+        ],
+        [
+          0.65,
+          0.01655378062
+        ],
+        [
+          0.7,
+          0.0163589661
+        ],
+        [
+          0.75,
+          0.01540926396
+        ],
+        [
+          0.8,
+          0.0162876157
+        ],
+        [
+          0.85,
+          0.01755837594
+        ],
+        [
+          0.9,
+          0.01717971944
+        ],
+        [
+          0.95,
+          0.01746911919
+        ],
+        [
+          1.0,
+          0.01834052469
+        ]
+      ],
+      "by_share": [
+        {
+          "share": 0.1,
+          "prevented_estimate": 0.01453453648,
+          "prevented_se": 0.004958145542,
+          "prevented_true": 0.00533574499,
+          "net_value_true": -84620.59795,
+          "net_value_estimate": 160641.044
+        },
+        {
+          "share": 0.2,
+          "prevented_estimate": 0.01802931742,
+          "prevented_se": 0.006591888436,
+          "prevented_true": 0.009720734824,
+          "net_value_true": -176912.1983,
+          "net_value_estimate": -16115.62318
+        },
+        {
+          "share": 0.3,
+          "prevented_estimate": 0.02268553855,
+          "prevented_se": 0.007850229106,
+          "prevented_true": 0.01345290735,
+          "net_value_true": -279280.9497,
+          "net_value_estimate": -19029.14363
+        },
+        {
+          "share": 0.4,
+          "prevented_estimate": 0.02501483013,
+          "prevented_se": 0.008548135281,
+          "prevented_true": 0.01704493465,
+          "net_value_true": -380525.3672,
+          "net_value_estimate": -234940.7355
+        },
+        {
+          "share": 0.5,
+          "prevented_estimate": 0.03199393163,
+          "prevented_se": 0.00947807314,
+          "prevented_true": 0.02002900378,
+          "net_value_true": -490736.5171,
+          "net_value_estimate": -230895.5362
+        }
+      ],
+      "share_of_oracle_20": 0.4804531307,
+      "top20_segments_true": {
+        "sure_thing": 540,
+        "lost_cause": 109,
+        "persuadable": 40,
+        "sleeping_dog": 0
+      },
+      "top20_women_share": 0.5602322206,
+      "top20_by_country": {
+        "IT": 0.2539912917,
+        "PL": 0.2917271408,
+        "DE": 0.1640058055,
+        "ES": 0.290275762
+      }
+    },
+    {
+      "model": "X-learner",
+      "spearman_true_effect": 0.2986380106,
+      "qini": 0.002524370276,
+      "qini_curve": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.05,
+          0.002362280957
+        ],
+        [
+          0.1,
+          0.004023557172
+        ],
+        [
+          0.15,
+          0.007124297859
+        ],
+        [
+          0.2,
+          0.005789084572
+        ],
+        [
+          0.25,
+          0.007927071211
+        ],
+        [
+          0.3,
+          0.007857227551
+        ],
+        [
+          0.35,
+          0.009979668893
+        ],
+        [
+          0.4,
+          0.0105625076
+        ],
+        [
+          0.45,
+          0.01182064284
+        ],
+        [
+          0.5,
+          0.01203470342
+        ],
+        [
+          0.55,
+          0.01423298733
+        ],
+        [
+          0.6,
+          0.01481542951
+        ],
+        [
+          0.65,
+          0.01629590361
+        ],
+        [
+          0.7,
+          0.01470964862
+        ],
+        [
+          0.75,
+          0.01571727891
+        ],
+        [
+          0.8,
+          0.01620646135
+        ],
+        [
+          0.85,
+          0.01681746214
+        ],
+        [
+          0.9,
+          0.01738169076
+        ],
+        [
+          0.95,
+          0.01906448574
+        ],
+        [
+          1.0,
+          0.01834052469
+        ]
+      ],
+      "by_share": [
+        {
+          "share": 0.1,
+          "prevented_estimate": 0.009304343894,
+          "prevented_se": 0.004497752548,
+          "prevented_true": 0.005016282312,
+          "net_value_true": -82912.19388,
+          "net_value_estimate": -7172.635532
+        },
+        {
+          "share": 0.2,
+          "prevented_estimate": 0.01338085723,
+          "prevented_se": 0.006386987197,
+          "prevented_true": 0.009388559396,
+          "net_value_true": -182534.1102,
+          "net_value_estimate": -143541.487
+        },
+        {
+          "share": 0.3,
+          "prevented_estimate": 0.01978025093,
+          "prevented_se": 0.007744243759,
+          "prevented_true": 0.01334154226,
+          "net_value_true": -283439.9963,
+          "net_value_estimate": -136448.0644
+        },
+        {
+          "share": 0.4,
+          "prevented_estimate": 0.02559622508,
+          "prevented_se": 0.008606674947,
+          "prevented_true": 0.01690082777,
+          "net_value_true": -386710.865,
+          "net_value_estimate": -145073.0608
+        },
+        {
+          "share": 0.5,
+          "prevented_estimate": 0.02560533574,
+          "prevented_se": 0.009607358176,
+          "prevented_true": 0.02079355504,
+          "net_value_true": -470744.6063,
+          "net_value_estimate": -374123.2456
+        }
+      ],
+      "share_of_oracle_20": 0.4640351615,
+      "top20_segments_true": {
+        "sure_thing": 550,
+        "lost_cause": 102,
+        "persuadable": 37,
+        "sleeping_dog": 0
+      },
+      "top20_women_share": 0.5660377358,
+      "top20_by_country": {
+        "IT": 0.2554426705,
+        "PL": 0.2539912917,
+        "DE": 0.1509433962,
+        "ES": 0.3396226415
+      }
+    },
+    {
+      "model": "Uplift forest",
+      "spearman_true_effect": 0.4317019946,
+      "qini": 0.003294855612,
+      "qini_curve": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.05,
+          0.001623689064
+        ],
+        [
+          0.1,
+          0.002136010954
+        ],
+        [
+          0.15,
+          0.003485332559
+        ],
+        [
+          0.2,
+          0.007777643234
+        ],
+        [
+          0.25,
+          0.008903786728
+        ],
+        [
+          0.3,
+          0.01026553319
+        ],
+        [
+          0.35,
+          0.01109155273
+        ],
+        [
+          0.4,
+          0.01207643701
+        ],
+        [
+          0.45,
+          0.01222718974
+        ],
+        [
+          0.5,
+          0.01395206259
+        ],
+        [
+          0.55,
+          0.01423207875
+        ],
+        [
+          0.6,
+          0.01575667777
+        ],
+        [
+          0.65,
+          0.01676126694
+        ],
+        [
+          0.7,
+          0.01711847037
+        ],
+        [
+          0.75,
+          0.01781392197
+        ],
+        [
+          0.8,
+          0.01831437674
+        ],
+        [
+          0.85,
+          0.01953174197
+        ],
+        [
+          0.9,
+          0.01898328062
+        ],
+        [
+          0.95,
+          0.01808104385
+        ],
+        [
+          1.0,
+          0.01834052469
+        ]
+      ],
+      "by_share": [
+        {
+          "share": 0.1,
+          "prevented_estimate": 0.005242677562,
+          "prevented_se": 0.005418383333,
+          "prevented_true": 0.006434815568,
+          "net_value_true": -47159.87679,
+          "net_value_estimate": -427.0055696
+        },
+        {
+          "share": 0.2,
+          "prevented_estimate": 0.01512875384,
+          "prevented_se": 0.007158431536,
+          "prevented_true": 0.01195957305,
+          "net_value_true": -90672.77469,
+          "net_value_estimate": 25614.41171
+        },
+        {
+          "share": 0.3,
+          "prevented_estimate": 0.02152814755,
+          "prevented_se": 0.008391444965,
+          "prevented_true": 0.01652103979,
+          "net_value_true": -165925.0184,
+          "net_value_estimate": -4996.055601
+        },
+        {
+          "share": 0.4,
+          "prevented_estimate": 0.027345134,
+          "prevented_se": 0.009302534445,
+          "prevented_true": 0.02015382515,
+          "net_value_true": -266070.9845,
+          "net_value_estimate": 21317.96171
+        },
+        {
+          "share": 0.5,
+          "prevented_estimate": 0.02909336805,
+          "prevented_se": 0.009881677753,
+          "prevented_true": 0.02300672088,
+          "net_value_true": -380922.1031,
+          "net_value_estimate": -203076.3465
+        }
+      ],
+      "share_of_oracle_20": 0.5911090484,
+      "top20_segments_true": {
+        "sure_thing": 511,
+        "lost_cause": 125,
+        "persuadable": 53,
+        "sleeping_dog": 0
+      },
+      "top20_women_share": 0.5558780842,
+      "top20_by_country": {
+        "IT": 0.3033381713,
+        "PL": 0.3338171263,
+        "DE": 0.2133526851,
+        "ES": 0.1494920174
+      }
+    },
+    {
+      "model": "Pre-named segments",
+      "spearman_true_effect": 0.5062658811,
+      "qini": 0.003573833319,
+      "qini_curve": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.05,
+          0.002710814212
+        ],
+        [
+          0.1,
+          0.004175944751
+        ],
+        [
+          0.15,
+          0.006991647791
+        ],
+        [
+          0.2,
+          0.007562280516
+        ],
+        [
+          0.25,
+          0.007892679827
+        ],
+        [
+          0.3,
+          0.008310332957
+        ],
+        [
+          0.35,
+          0.01036154422
+        ],
+        [
+          0.4,
+          0.01307536804
+        ],
+        [
+          0.45,
+          0.01513771076
+        ],
+        [
+          0.5,
+          0.01528434505
+        ],
+        [
+          0.55,
+          0.01505747081
+        ],
+        [
+          0.6,
+          0.01561208226
+        ],
+        [
+          0.65,
+          0.01504932176
+        ],
+        [
+          0.7,
+          0.01681045294
+        ],
+        [
+          0.75,
+          0.01781213324
+        ],
+        [
+          0.8,
+          0.01664986401
+        ],
+        [
+          0.85,
+          0.0203220548
+        ],
+        [
+          0.9,
+          0.01849218514
+        ],
+        [
+          0.95,
+          0.01840341781
+        ],
+        [
+          1.0,
+          0.01834052469
+        ]
+      ],
+      "by_share": [
+        {
+          "share": 0.1,
+          "prevented_estimate": 0.01105122822,
+          "prevented_se": 0.005353343075,
+          "prevented_true": 0.007578129538,
+          "net_value_true": -16764.59166,
+          "net_value_estimate": 94562.47383
+        },
+        {
+          "share": 0.2,
+          "prevented_estimate": 0.01745298394,
+          "prevented_se": 0.007250658232,
+          "prevented_true": 0.01214951205,
+          "net_value_true": -102895.3083,
+          "net_value_estimate": 1696.891828
+        },
+        {
+          "share": 0.3,
+          "prevented_estimate": 0.01978295038,
+          "prevented_se": 0.008085404028,
+          "prevented_true": 0.0169275835,
+          "net_value_true": -155762.9024,
+          "net_value_estimate": -171618.9381
+        },
+        {
+          "share": 0.4,
+          "prevented_estimate": 0.02966565235,
+          "prevented_se": 0.008967940585,
+          "prevented_true": 0.02161090619,
+          "net_value_true": -211536.3622,
+          "net_value_estimate": 7926.474664
+        },
+        {
+          "share": 0.5,
+          "prevented_estimate": 0.03373845393,
+          "prevented_se": 0.009670262242,
+          "prevented_true": 0.02467741505,
+          "net_value_true": -326627.7785,
+          "net_value_estimate": -105332.7501
+        }
+      ],
+      "share_of_oracle_20": 0.6004968974,
+      "top20_segments_true": {
+        "sure_thing": 508,
+        "lost_cause": 128,
+        "persuadable": 53,
+        "sleeping_dog": 0
+      },
+      "top20_women_share": 0.5747460087,
+      "top20_by_country": {
+        "IT": 0.3018867925,
+        "PL": 0.3410740203,
+        "DE": 0.2148040639,
+        "ES": 0.1422351234
+      }
+    },
+    {
+      "model": "Risk x segment response",
+      "spearman_true_effect": 0.4647341394,
+      "qini": 0.003584677968,
+      "qini_curve": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.05,
+          -3.872591732e-05
+        ],
+        [
+          0.1,
+          0.001742666279
+        ],
+        [
+          0.15,
+          0.006599115515
+        ],
+        [
+          0.2,
+          0.008606193413
+        ],
+        [
+          0.25,
+          0.009074369897
+        ],
+        [
+          0.3,
+          0.01373321655
+        ],
+        [
+          0.35,
+          0.01257470287
+        ],
+        [
+          0.4,
+          0.01339177221
+        ],
+        [
+          0.45,
+          0.01266707489
+        ],
+        [
+          0.5,
+          0.01295805844
+        ],
+        [
+          0.55,
+          0.01459911016
+        ],
+        [
+          0.6,
+          0.01383403407
+        ],
+        [
+          0.65,
+          0.01626386973
+        ],
+        [
+          0.7,
+          0.01656837001
+        ],
+        [
+          0.75,
+          0.01741109533
+        ],
+        [
+          0.8,
+          0.01908158849
+        ],
+        [
+          0.85,
+          0.01992716427
+        ],
+        [
+          0.9,
+          0.01827293505
+        ],
+        [
+          0.95,
+          0.01866193261
+        ],
+        [
+          1.0,
+          0.01834052469
+        ]
+      ],
+      "by_share": [
+        {
+          "share": 0.1,
+          "prevented_estimate": 0.00350186701,
+          "prevented_se": 0.005751133881,
+          "prevented_true": 0.006439012489,
+          "net_value_true": -56853.96672,
+          "net_value_estimate": -117427.3535
+        },
+        {
+          "share": 0.2,
+          "prevented_estimate": 0.0180343789,
+          "prevented_se": 0.007319756569,
+          "prevented_true": 0.01231737729,
+          "net_value_true": -107468.7769,
+          "net_value_estimate": 100658.7201
+        },
+        {
+          "share": 0.3,
+          "prevented_estimate": 0.02501415526,
+          "prevented_se": 0.008468796084,
+          "prevented_true": 0.01703620389,
+          "net_value_true": -171655.5023,
+          "net_value_estimate": 93288.79556
+        },
+        {
+          "share": 0.4,
+          "prevented_estimate": 0.02618369381,
+          "prevented_se": 0.009339693627,
+          "prevented_true": 0.02067465582,
+          "net_value_true": -262572.452,
+          "net_value_estimate": -115394.6603
+        },
+        {
+          "share": 0.5,
+          "prevented_estimate": 0.0296757753,
+          "prevented_se": 0.01003372194,
+          "prevented_true": 0.023779605,
+          "net_value_true": -370736.2535,
+          "net_value_estimate": -278324.3482
+        }
+      ],
+      "share_of_oracle_20": 0.6087937369,
+      "top20_segments_true": {
+        "sure_thing": 508,
+        "lost_cause": 136,
+        "persuadable": 45,
+        "sleeping_dog": 0
+      },
+      "top20_women_share": 0.587808418,
+      "top20_by_country": {
+        "IT": 0.267053701,
+        "PL": 0.3483309144,
+        "DE": 0.2206095791,
+        "ES": 0.1640058055
+      }
+    },
+    {
+      "model": "Oracle (truth)",
+      "spearman_true_effect": 1.0,
+      "qini": 0.005964982972,
+      "qini_curve": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.05,
+          0.003900253102
+        ],
+        [
+          0.1,
+          0.007662199355
+        ],
+        [
+          0.15,
+          0.01071963181
+        ],
+        [
+          0.2,
+          0.01512898067
+        ],
+        [
+          0.25,
+          0.01756295332
+        ],
+        [
+          0.3,
+          0.01738587933
+        ],
+        [
+          0.35,
+          0.01705438311
+        ],
+        [
+          0.4,
+          0.01716650761
+        ],
+        [
+          0.45,
+          0.01850987139
+        ],
+        [
+          0.5,
+          0.01652411367
+        ],
+        [
+          0.55,
+          0.01637050141
+        ],
+        [
+          0.6,
+          0.01759010895
+        ],
+        [
+          0.65,
+          0.01654743714
+        ],
+        [
+          0.7,
+          0.01608494667
+        ],
+        [
+          0.75,
+          0.01605450074
+        ],
+        [
+          0.8,
+          0.01503319773
+        ],
+        [
+          0.85,
+          0.01818957392
+        ],
+        [
+          0.9,
+          0.0181163977
+        ],
+        [
+          0.95,
+          0.01793320633
+        ],
+        [
+          1.0,
+          0.01834052469
+        ]
+      ],
+      "by_share": [
+        {
+          "share": 0.1,
+          "prevented_estimate": 0.01395415382,
+          "prevented_se": 0.005059684225,
+          "prevented_true": 0.01319674412,
+          "net_value_true": 159868.4613,
+          "net_value_estimate": 122805.5915
+        },
+        {
+          "share": 0.2,
+          "prevented_estimate": 0.03139094104,
+          "prevented_se": 0.006754877165,
+          "prevented_true": 0.02023243102,
+          "net_value_true": 163565.8015,
+          "net_value_estimate": 417179.8592
+        },
+        {
+          "share": 0.3,
+          "prevented_estimate": 0.03779033474,
+          "prevented_se": 0.008046185586,
+          "prevented_true": 0.02450070868,
+          "net_value_true": 84542.63718,
+          "net_value_estimate": 305941.1324
+        },
+        {
+          "share": 0.4,
+          "prevented_estimate": 0.03721636328,
+          "prevented_se": 0.008865220745,
+          "prevented_true": 0.02702621261,
+          "net_value_true": -46167.22379,
+          "net_value_estimate": 66146.89665
+        },
+        {
+          "share": 0.5,
+          "prevented_estimate": 0.03199426906,
+          "prevented_se": 0.009513617814,
+          "prevented_true": 0.02855780134,
+          "net_value_true": -207390.1632,
+          "net_value_estimate": -231907.3422
+        }
+      ],
+      "share_of_oracle_20": 1.0,
+      "top20_segments_true": {
+        "sure_thing": 521,
+        "lost_cause": 89,
+        "persuadable": 79,
+        "sleeping_dog": 0
+      },
+      "top20_women_share": 0.5152394775,
+      "top20_by_country": {
+        "IT": 0.2960812772,
+        "PL": 0.3309143687,
+        "DE": 0.2409288824,
+        "ES": 0.1320754717
+      }
+    }
+  ],
+  "population_women_share": 0.4986930003,
+  "drivers_by_gender": {
+    "F": {
+      "below_092": 0.2358765288,
+      "customer_service": 0.3174140944
+    },
+    "M": {
+      "below_092": 0.1767091541,
+      "customer_service": 0.2612977984
+    }
+  },
+  "population_by_country": {
+    "IT": 0.305837932,
+    "PL": 0.3357537032,
+    "DE": 0.2152192855,
+    "ES": 0.1431890793
+  },
+  "economics": {
+    "replacement_share": 0.21,
+    "plan_cost": 600.0,
+    "median_salary": 36100.0,
+    "break_even_effect_at_median": 0.0791452315,
+    "treat_all_true": -1217448.032,
+    "treat_all_estimate": -1092936.754,
+    "grid": [
+      {
+        "replacement_share": 0.1,
+        "plan_cost": 300.0,
+        "net_true": -61018.4652,
+        "net_all_true": -628922.8726
+      },
+      {
+        "replacement_share": 0.1,
+        "plan_cost": 600.0,
+        "net_true": -267718.4652,
+        "net_all_true": -1661822.873
+      },
+      {
+        "replacement_share": 0.1,
+        "plan_cost": 1200.0,
+        "net_true": -681118.4652,
+        "net_all_true": -3727622.873
+      },
+      {
+        "replacement_share": 0.21,
+        "plan_cost": 300.0,
+        "net_true": 99231.22308,
+        "net_all_true": -184548.0325
+      },
+      {
+        "replacement_share": 0.21,
+        "plan_cost": 600.0,
+        "net_true": -107468.7769,
+        "net_all_true": -1217448.032
+      },
+      {
+        "replacement_share": 0.21,
+        "plan_cost": 1200.0,
+        "net_true": -520868.7769,
+        "net_all_true": -3283248.032
+      },
+      {
+        "replacement_share": 0.4,
+        "plan_cost": 300.0,
+        "net_true": 376026.1392,
+        "net_all_true": 583008.5096
+      },
+      {
+        "replacement_share": 0.4,
+        "plan_cost": 600.0,
+        "net_true": 169326.1392,
+        "net_all_true": -449891.4904
+      },
+      {
+        "replacement_share": 0.4,
+        "plan_cost": 1200.0,
+        "net_true": -244073.8608,
+        "net_all_true": -2515691.49
+      }
+    ]
+  },
+  "ipw_check": {
+    "treat_none": 0.1464264962,
+    "treat_all": 0.1097560976
+  }
+}
