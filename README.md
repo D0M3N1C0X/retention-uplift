@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="site-assets/cover-dark.png">
+  <img alt="Whom will a stay plan actually keep? 115 of 3,443 people the plan changes; €1.2M lost a year by offering it to everyone; 52 of 200 confirmatory waves confirm the pilot's pick." src="site-assets/cover-light.png">
+</picture>
+
 # Who to keep, not who will leave
 
 <p align="center">
