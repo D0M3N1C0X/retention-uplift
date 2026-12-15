@@ -33,9 +33,9 @@ jobs:
         run: python3 -m unittest discover -s tests -v
       - name: The browser page's engine gives Python's answers
         run: node tests/js/check_engine.mjs
-      - name: Simulate, analyse and report (no dependencies to install)
+      - name: Simulate, analyse, follow up and report (no dependencies to install)
         run: python3 -m retention_uplift all
       - name: Check the outputs are reproducible from the seed
         run: |
-          git diff --exit-code --stat -- data reports \
+          git diff --exit-code --stat -- data reports docs/model_card.md deliverables/brief.html \
             || (echo "::error::Regenerating changed a committed output - the pipeline is not deterministic" && exit 1)

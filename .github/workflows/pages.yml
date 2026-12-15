@@ -1,0 +1,51 @@
+# Publishes the one-page brief, the browser tool and the report's figures to GitHub Pages.
+name: site
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - deliverables/**
+      - reports/**
+      - docs/model_card.md
+      - web/**
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble the site
+        run: |
+          mkdir -p site/tool
+          cp deliverables/brief.html site/index.html
+          cp deliverables/brief.pdf site/
+          cp -R reports/figures site/figures
+          cp -R web/* site/tool/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    # A separate job: re-running a failed deploy then reuses the build's artifact instead of uploading a second one.
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
