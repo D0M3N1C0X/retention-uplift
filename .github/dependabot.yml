@@ -1,0 +1,11 @@
+# Workflows run third-party actions with this repository's token: keep them current, once a month, in one PR.
+# The package has no dependencies, so there is nothing else to update.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]

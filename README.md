@@ -2,12 +2,15 @@
 
 <p align="center">
   <a href="reports/findings.md"><b>Read the report</b></a> ·
-  <a href="data/README.md">What the generator hides</a> ·
-  <a href="retention_uplift/">The package</a>
+  <a href="deliverables/brief.pdf">One-page brief</a> ·
+  <a href="https://d0m3n1c0x.github.io/retention-uplift/tool/">Run it on your own pilot</a> ·
+  <a href="docs/model_card.md">Model card</a> ·
+  <a href="data/README.md">What the generator hides</a>
 </p>
 
 <p align="center">
   <a href="https://github.com/D0M3N1C0X/retention-uplift/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/D0M3N1C0X/retention-uplift/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/D0M3N1C0X/retention-uplift/actions/workflows/codeql.yml"><img alt="CodeQL" src="https://github.com/D0M3N1C0X/retention-uplift/actions/workflows/codeql.yml/badge.svg"></a>
   <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-0071e3">
   <img alt="No dependencies" src="https://img.shields.io/badge/dependencies-none-5e5ce6">
   <img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-6e6e73">
@@ -30,6 +33,7 @@ modelling on a randomised pilot, and checks every model against a truth that onl
 | **Only 115 of 3,443 people are persuadable**: they leave without the plan and stay with it. 373 leave whatever happens. | **The risk model sends 147 of its 689 plans to lost causes** and finds 44 persuadables; a rule that knew everyone's effect would find 79. |
 | **At this organisation's size, uplift models lose to the risk score.** Over 30 simulated pilots: risk model 55% of the oracle, uplift forest 46%, T-learner 45%. | **Risk times the response of a few pre-named segments wins** (57%, better than risk in 20 of 30 pilots), and the uplift forest only overtakes everything at 30,000 people (66%). |
 | **The information is there**: the best rule on what an HR file records reaches 90% of the oracle. A single pilot is too small to learn it. | **One pilot overstates what any rule will deliver**, the oracle included: it estimates 31 resignations prevented per 1,000 where the truth is 20. Confirm before scaling. |
+| **The pilot oversells its own picks**: among the 689 people the rule chooses it reads the effect as −11.4 points; the truth is −6.2. | **A confirmatory wave of those 689, with 73% take-up, confirms the effect in only 52 of 200 simulations.** 80% power needs 1,817 people per arm: confirm wider, and raise take-up first. |
 
 **On a real trial** ([Trip.com's hybrid-work experiment](https://doi.org/10.1038/s41586-024-07500-2), 1,612
 people, published subgroup results): offering hybrid work to non-managers only would have prevented as many quits as
@@ -63,24 +67,54 @@ Holm-adjusted p-values, and resignations prevented and net value for each share 
 computer; the page's engine is held to the Python package's answers on every change. Open it locally with
 `python3 -m http.server -d web` and go to `localhost:8000`.
 
+## What is in the repository
+
+| For | Read |
+|---|---|
+| The head of HR | [`deliverables/brief.pdf`](deliverables/brief.pdf): the decision on one page |
+| A people analyst | [`reports/findings.md`](reports/findings.md), [`docs/method.md`](docs/method.md), the package in [`retention_uplift/`](retention_uplift/) |
+| Whoever answers for the system under the AI Act | [`docs/model_card.md`](docs/model_card.md), generated from the code |
+| The team that runs it next | [`docs/playbook.md`](docs/playbook.md) and the [`templates/`](templates/): protocol, data request, manager guide, decision record |
+
 ## Run it
 
 ```bash
-python3 -m unittest discover -s tests   # 27 tests, under a second
+python3 -m unittest discover -s tests   # 35 tests, about a second
 node tests/js/check_engine.mjs          # the browser engine against Python
-python3 -m retention_uplift all         # simulate, analyse, report: a few seconds
+python3 -m retention_uplift all         # simulate, analyse, follow up, report: under a minute
+python tools/render_brief.py            # the brief's PDF (needs Playwright and Chromium)
 python3 -m retention_uplift power       # the pilot-size Monte Carlo: about ten minutes
 ```
 
-No dependencies. Python 3.10 or later. Every number in the report is read from `reports/results.json` and
-`reports/power.json`; CI regenerates everything and fails if a committed output changes.
+No dependencies. Python 3.10 or later. Every number in the report, the model card and the brief is read from
+`reports/results.json`, `reports/power.json` and `reports/followup.json`; CI regenerates everything and fails if a
+committed output changes.
 
 ## Limits
 
 The effects are invented to make the problem realistic, not estimated from any real programme. One intervention,
-one twelve-month horizon, perfect compliance. The cost of a resignation and of a plan are assumptions, shown as a grid.
+one twelve-month horizon; full take-up in the first pilot and an assumed 73% in the confirmatory wave. The cost of a resignation and of a plan are assumptions, shown as a grid.
 See the [report](reports/findings.md#limits).
 
 ## Licence
 
 MIT. Synthetic data, free to reuse.
+
+<!-- portfolio-map:start · generated from d0m3n1c0x.github.io/map/portfolio.json by tools/map.py; edit there, not here -->
+## Part of one system
+
+<a href="https://d0m3n1c0x.github.io/map/#map-retention-uplift"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://d0m3n1c0x.github.io/map/img/retention-uplift-dark.svg">
+  <img alt="Map of the portfolio with retention-uplift highlighted: takes from hr-people-analytics; gives to nothing, it is where the chain ends." src="https://d0m3n1c0x.github.io/map/img/retention-uplift-light.svg" width="100%">
+</picture></a>
+
+**On its own:** Uplift modelling on a simulated randomised pilot, checked against a truth only a simulation holds: which rule picks the people a stay plan changes, what one pilot overstates, and how large the confirmatory wave must be.
+**In the system:** It takes the 3,443 active people of the shared organisation and turns the attrition study's question, who leaves, into the one a budget needs: whom an intervention keeps.
+
+| | |
+|---|---|
+| **Takes from** | [hr-people-analytics](https://github.com/D0M3N1C0X/hr-people-analytics) (employee file) |
+| **Gives to** | the reader: it is where the chain ends |
+
+[See the whole map →](https://d0m3n1c0x.github.io/map/) · every arrow checked against the code
+<!-- portfolio-map:end -->

@@ -1,0 +1,70 @@
+{
+  "rule": "Risk x segment response",
+  "share": 0.2,
+  "take_up_assumed": 0.73,
+  "first_seed": 2027,
+  "waves": 200,
+  "chosen": 689,
+  "first_pilot_reading": {
+    "n": 689,
+    "effect": -0.1141815973,
+    "se": 0.03246988905
+  },
+  "true_effect_received": -0.06204204181,
+  "true_effect_offered": -0.04529069052,
+  "mean_itt": -0.04045121335,
+  "mean_complier_effect": -0.05563079544,
+  "sd_itt": 0.03620044694,
+  "mean_rate_not_offered": 0.2747826087,
+  "confirmed": 52,
+  "wrong_sign": 27,
+  "first_reading_above": 196,
+  "people_needed_per_arm": 1817,
+  "people_needed_full_take_up": 748,
+  "example": {
+    "seed": 2027,
+    "n": 689,
+    "offered": 344,
+    "took_up": 244,
+    "take_up": 0.7093023256,
+    "rate_offered": 0.2674418605,
+    "rate_not_offered": 0.3072463768,
+    "itt": -0.03980451635,
+    "itt_se": 0.0344451792,
+    "itt_ci": [
+      -0.1073170676,
+      0.0277080349
+    ],
+    "complier_effect": -0.05611784272,
+    "complier_ci": [
+      -0.1512994723,
+      0.0390637869
+    ],
+    "true_effect_received": -0.06293816723
+  },
+  "itt_quantiles": [
+    -0.09774393327,
+    -0.03842686215,
+    0.02094034378
+  ],
+  "by_take_up": [
+    {
+      "take_up": 0.6,
+      "mean_itt": -0.03264598079,
+      "confirmed": 42,
+      "people_needed_per_arm": 2820
+    },
+    {
+      "take_up": 0.73,
+      "mean_itt": -0.04045121335,
+      "confirmed": 52,
+      "people_needed_per_arm": 1817
+    },
+    {
+      "take_up": 0.9,
+      "mean_itt": -0.05193377149,
+      "confirmed": 69,
+      "people_needed_per_arm": 1084
+    }
+  ]
+}
