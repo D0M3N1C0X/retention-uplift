@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who to keep, not who will leave: one-page brief</title>
+<style>
+@page { size: A4; margin: 10mm 12mm; }
+:root { --ink:#1d1d1f; --soft:#424245; --muted:#6e6e73; --line:#d2d2d7; --wash:#f5f5f7; --accent:#0066cc;
+  --flag:#c4000f; --flagwash:#fdeceb; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0 auto; max-width: 186mm; color: var(--ink); background: #fff; padding: 0 3mm;
+  font: 8.8pt/1.36 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid var(--ink);
+  padding-bottom: 2mm; margin-bottom: 3mm; gap: 4mm; }
+h1 { font-size: 15.5pt; margin: 0; letter-spacing: -.01em; }
+.meta { color: var(--muted); font-size: 8pt; text-align: right; }
+.kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2mm; margin-bottom: 2.4mm; }
+.kpi { background: var(--wash); border-radius: 2mm; padding: 2mm 2.5mm; }
+.kpi b { display: block; font-size: 13pt; letter-spacing: -.01em; }
+.kpi span { color: var(--soft); font-size: 7.6pt; }
+h2 { font-size: 10.5pt; margin: 2.4mm 0 1mm; display: flex; gap: 2mm; align-items: baseline; }
+h2 .no { background: var(--ink); color: #fff; border-radius: 50%; width: 5mm; height: 5mm; font-size: 8pt;
+  display: inline-flex; align-items: center; justify-content: center; flex: none; }
+p { margin: 0 0 1.4mm; }
+.do { border-left: 3px solid var(--accent); padding-left: 2.5mm; margin-top: 2mm; }
+.do ol { margin: .6mm 0 0; padding-left: 4.5mm; }
+.flag { background: var(--flagwash); border-left: 3px solid var(--flag); padding: 1.6mm 2.5mm;
+  border-radius: 0 2mm 2mm 0; margin-top: 2mm; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+table { border-collapse: collapse; width: 100%; font-size: 8pt; margin: .8mm 0 1.4mm; }
+th, td { padding: .45mm 1.2mm; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--muted); font-weight: 600; font-size: 7.3pt; white-space: normal; vertical-align: bottom; }
+.cant { background: var(--wash); border-radius: 2mm; padding: 1.6mm 3mm; margin-top: 2mm; }
+.cant ul { margin: .6mm 0 0; padding-left: 4mm; }
+footer { margin-top: 2.6mm; padding-top: 1.6mm; border-top: 1px solid var(--line); color: var(--muted); font-size: 7.2pt; }
+a { color: var(--accent); text-decoration: none; }
+@media (max-width: 700px) { .kpis { grid-template-columns: repeat(2, 1fr); } .cols { grid-template-columns: 1fr; }
+  header { display: block; } .meta { text-align: left; margin-top: 1mm; } table { display: block; overflow-x: auto; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Who to keep, not who will leave</h1>
+  <div class="meta">3,443 employees in 4 countries · stay-plan pilot, July 2026<br>For the head of HR</div>
+</header>
+
+<div class="kpis">
+  <div class="kpi"><b>−3.7 pts</b><span>resignations with the stay plan, 14.6% → 11.0% in the pilot</span></div>
+  <div class="kpi"><b>−€1.2M</b><span>a year if every employee is offered the plan</span></div>
+  <div class="kpi"><b>115</b><span>people the plan actually keeps: 3.3% of the workforce</span></div>
+  <div class="kpi"><b>61%</b><span>of the best possible result with the proposed rule, 55% by risk alone</span></div>
+  <div class="kpi"><b>52 / 200</b><span>simulated follow-up waves that confirm the effect at today's size</span></div>
+</div>
+
+<div class="cols">
+<section>
+  <h2><span class="no">1</span>The risk list is the wrong list</h2>
+  <p>The stay plan works: in the randomised pilot it cut resignations from 14.6% to
+  11.0% (95% interval −5.9 pts to −1.4 pts). But it works on few people. Offered to everyone
+  it costs €1.2M more than it saves, because the median salary needs a cut of
+  7.9 points to pay back. Ranking by risk sends
+  147 of 689 plans to people who leave whatever happens.</p>
+  <h2><span class="no">2</span>The proposal: risk × response</h2>
+  <p>Each person's risk, from the existing model, times the share of resignations the plan prevented in their
+  segment, named before the pilot (time since promotion, pay against band, engagement). Gender is never an input.
+  Plans go to the top 20%.</p>
+  <table>
+  <thead><tr><th>Who gets the 20%</th><th>Kept by the plan</th><th>Leave anyway</th><th>Share of best, this pilot</th><th>Over 30 pilots</th></tr></thead>
+  <tbody>
+<tr><td>Risk model: highest risk first</td><td>44</td><td>147</td><td>55%</td><td>55%</td></tr>
+<tr><td>Risk × segment response</td><td>45</td><td>136</td><td>61%</td><td>57%</td></tr>
+<tr><td>Perfect knowledge (oracle)</td><td>79</td><td>89</td><td>100%</td><td>100%</td></tr>
+  </tbody>
+  </table>
+  <p>A machine-learning uplift model does not beat it at this size: 46% over the same
+  pilots. It needs about 30,000 people to pull ahead (66%).</p>
+</section>
+<section>
+  <h2><span class="no">3</span>When targeting pays</h2>
+  <p>Net value a year of the proposed rule / of offering the plan to everyone, by the cost of a resignation and of
+  one plan:</p>
+  <table>
+  <thead><tr><th>Cost of a resignation</th><th>Rule, plan €300</th><th>Everyone, €300</th><th>Rule, plan €1,200</th><th>Everyone, €1,200</th></tr></thead>
+  <tbody>
+<tr><td>10% of salary</td><td>−€61k</td><td>−€629k</td><td>−€681k</td><td>−€3.7M</td></tr>
+<tr><td>21% of salary</td><td>€99k</td><td>−€185k</td><td>−€521k</td><td>−€3.3M</td></tr>
+<tr><td>40% of salary</td><td>€376k</td><td>€583k</td><td>−€244k</td><td>−€2.5M</td></tr>
+  </tbody>
+  </table>
+  <h2><span class="no">4</span>Before any rollout: confirm</h2>
+  <p>Measured on the people it picked, the pilot reads the plan's effect as −11.4 pts;
+  the truth is −6.2 pts. A second wave on the rule's 689 picks, with
+  73% take-up, confirms the effect in only 52 of 200 simulations;
+  80% power needs 1,817 per arm (1,084 at 90% take-up).</p>
+</section>
+</div>
+
+<div class="do"><b>Decide:</b>
+<ol>
+<li>Do not offer the stay plan to everyone, and do not offer it by risk alone.</li>
+<li>Fund a confirmatory wave on a wider group than the rule's picks, and work on take-up first: a plan nobody receives prevents nothing.</li>
+<li>Adopt the rule only once that wave confirms it; record the decision and rerun the group check (women: 59% of those chosen, 50% of staff).</li>
+</ol></div>
+
+<div class="flag"><b>The number to check first.</b> The cost of a resignation, set at 21% of
+salary. At 40% with plans at €300 offering everyone beats targeting; at 10% almost nothing pays. Agree it with finance
+before the pilot is read.</div>
+
+<div class="cant"><b>What the data cannot say</b>
+<ul>
+<li>Why people leave: an offer in hand is invisible to every HR file, and caps what any rule can do (90% of the oracle).</li>
+<li>Whether managers deliver the plan as well in a second year as in a pilot.</li>
+<li>Whether the effects here hold anywhere: they are simulated, to test the method against a known answer.</li>
+</ul></div>
+
+<footer>Synthetic employees and a simulated pilot; not HR or legal advice.
+<a href="https://github.com/D0M3N1C0X/retention-uplift/blob/master/reports/findings.md">Full report</a> ·
+<a href="https://github.com/D0M3N1C0X/retention-uplift/blob/master/docs/model_card.md">model card</a> ·
+<a href="https://d0m3n1c0x.github.io/retention-uplift/tool/">run it on your own pilot</a> · <a href="https://github.com/D0M3N1C0X/retention-uplift">github.com/D0M3N1C0X/retention-uplift</a></footer>
+</main>
+</body>
+</html>
