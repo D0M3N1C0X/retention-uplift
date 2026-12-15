@@ -11,11 +11,11 @@ import json
 import math
 from pathlib import Path
 
-from . import economics
+from . import compliance, economics, fairness, timing
 from .evaluate import cross_fit, ipw_exits, ipw_prevented, qini, qini_coefficient, spearman, treat_top, true_exits
 from .features import load_pilot, matrix
 from .learners import RiskModel, RiskTimesResponse, SegmentLearner, TLearner, UpliftForest, XLearner
-from .simulate import DATA, ROOT
+from .simulate import DATA, OFFER_IN_HAND, ROOT, simulate
 
 OUT = ROOT / "reports" / "results.json"
 SHARES = [0.1, 0.2, 0.3, 0.4, 0.5]
@@ -161,7 +161,25 @@ def run(pilot: Path = DATA / "pilot.csv") -> dict:
                                              "net_true": economics.net_value(pol, tau, salary, share_r, cost),
                                              "net_all_true": economics.net_value([1] * n, tau, salary, share_r, cost)})
     out["ipw_check"] = {"treat_none": ipw_exits([0] * n, t, y), "treat_all": ipw_exits([1] * n, t, y)}
+
+    # The pilot as a real one records it: take-up that depends on who people are, and the month of each exit
+    tu = compliance.load()
+    tu_truth = load_takeup_truth(rows)
+    out["compliance"] = compliance.run(tu_truth, tau, tu)
+    out["timing"] = timing.run(tu)
+    out["timing"]["true_months_per_1000"] = 1000 * timing.true_months(tu_truth, [int(x["complier"]) for x in tu_truth])
+    people = simulate()
+    early = [p for p, f in zip(people, tu_truth, strict=True)
+             if not p.treated and f["month_without"] and int(f["month_without"]) <= 3]
+    out["timing"]["true_early_offer_in_hand"] = sum(p.outside > OFFER_IN_HAND for p in early) / len(early)
+    out["fairness"] = fairness.run(scores, rows, truth, p0, p1, HEADLINE_SHARE, treat_top)
     return out
+
+
+def load_takeup_truth(rows: list[dict]) -> list[dict]:
+    with open(DATA / "takeup_truth.csv", newline="", encoding="utf-8") as f:
+        truth = {r["employee_id"]: r for r in csv.DictReader(f)}
+    return [truth[r["employee_id"]] for r in rows]
 
 
 def _seg_key(r: list[float], labels: dict[int, str]) -> str:

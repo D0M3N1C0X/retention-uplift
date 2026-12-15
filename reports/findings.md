@@ -26,6 +26,51 @@ than it saves. The median salary needs the plan to cut the probability of resign
 **7.9 points** to pay back; the average cut is
 2.9. Whether the plan is worth running depends entirely on who receives it.
 
+## When not everyone takes it up
+
+The pilot above assumes that everyone offered the plan received it. In a real pilot some decline it, and some
+managers never hold the conversation, and the people who decline are not a random draw. The same pilot was
+recorded again with take-up that depends on who people are ([`data/takeup.csv`](../data/takeup.csv),
+[`takeup.py`](../retention_uplift/takeup.py)): **73%** of the 1,722 people offered took
+the plan up, fewer among the disengaged (below 45: 61% · 45-59: 68% · 60-74: 76% · 75 and over: 78%). Someone who declines resigns as if never offered.
+
+| Reading | Effect on resignations | 95% interval | True effect it should match | Verdict |
+|---|---:|---:|---:|---|
+| Offered against not offered (intention to treat) | -2.4 points | -4.7 points to -0.1 points | -2.1 points | Right, for the offer |
+| Took it up against not offered (per protocol) | -4.9 points | -7.3 points to -2.6 points | -3.0 points | Biased: takers differ |
+| Took it up against everyone else (as treated) | -5.9 points | -8.1 points to -3.7 points | -3.0 points | Biased, and more so |
+| Intention to treat ÷ take-up (effect on takers) | -3.3 points | -6.4 points to -0.2 points | -3.0 points | Right, for those who take it |
+
+![Comparing those who took the plan up with the rest overstates its effect](figures/04_takeup.svg)
+
+**Compare the arms as randomised, then divide by take-up.** The offered arm against the control arm measures the
+effect of *offering* the plan (-2.4 points), diluted by the 27% who declined.
+Comparing only those who took it up with the control arm is the tempting shortcut and the wrong one: takers resign
+at 9.7%, but they are more engaged and less often holding an offer, and would have stayed more
+often anyway; decliners resign at 19.2%, above the control arm's 14.6%. The
+shortcut reads -4.9 points, about 1.7 times the truth.
+Because nobody in the control arm can get the plan, the offer is a valid instrument and the ratio of the arms'
+difference to the take-up rate is the effect on those who take it up: **-3.3 points** against a true
+-3.0 points. A business case built on the offer should use the first number; one that prices the plan per
+person who receives it, the last.
+
+## When people leave
+
+A resignation in month two leaves the seat empty ten months longer than one in month twelve, and a plan can delay an
+exit as well as prevent it. The same record gives the month of each resignation.
+
+![The plan keeps people from the first month, and keeps them longer](figures/05_when_people_leave.svg)
+
+In the arm not offered the plan, **44%** of resignations happen in the first
+three months; in the generator's truth 45% of these early leavers hold an
+offer, against 16% of everyone, and an offer in hand cuts the plan's effect to a quarter. **Offer the
+plan early, and do not expect it to rescue a resignation already decided.** Over the twelve months, the offered arm worked
+**0.21 months more per person** (95% interval 0.03 to 0.40), or
+**211 months per 1,000 people offered**; the truth is 186. About
+82% of the gain comes from resignations prevented and
+18% from resignations delayed: counting only whether people
+left misses the second part, and a vacancy priced by the month should count it.
+
 ## Who is who, in truth
 
 | Segment | People | What it means |
@@ -150,10 +195,42 @@ Every rule driven by risk chooses more women than their share of the organisatio
 it. Gender is never a model input; it enters through the drivers of risk, which fall more often on women here
 (paid below 0.92 of band: 24% of women, 18% of men; Customer Service: 32% against 26%). Gender is kept for this
 check only. A rule that allocates a benefit at work must be
-explainable to the people it leaves out. The pre-named segments are; a forest needs the effort of a model card. Under
+explainable to the people it leaves out. The pre-named segments are; a forest needs the effort of a
+[model card](../docs/model_card.md). Under
 the EU AI Act, systems used to make decisions affecting work relationships are high-risk (Annex III, point 4); see the
 [AI Act HR readiness kit](https://github.com/D0M3N1C0X/ai-act-hr-readiness-kit) for the questions a deployer has to
 answer.
+
+Who is chosen is half the question; the other half is **who the plan would keep and the rule leaves out**. Each cell
+is the share of the group chosen / the share of the group's true persuadables chosen:
+
+| Rule | F | M |
+|---|---:|---:|
+| Risk model | 23% / 41% | 17% / 35% |
+| Uplift forest | 22% / 45% | 18% / 47% |
+| Risk x segment response | 24% / 41% | 16% / 37% |
+| Oracle (truth) | 21% / 62% | 19% / 75% |
+
+| Rule | under 30: chosen / persuadables reached | 30-44: chosen / persuadables reached | 45 and over: chosen / persuadables reached |
+|---|---:|---:|---:|
+| Risk model | 24% / 50% | 19% / 38% | 15% / 8% |
+| Uplift forest | 22% / 47% | 20% / 48% | 16% / 33% |
+| Risk x segment response | 23% / 44% | 20% / 42% | 15% / 8% |
+| Oracle (truth) | 20% / 78% | 21% / 69% | 18% / 42% |
+
+The gender gap in offers does not become a gap in protection: every rule reaches a similar share of the women and
+the men it could keep. Age shows the same mechanism at a smaller scale. Only 12 of the persuadables are aged
+45 and over, and the risk x segment rule reaches 1
+of them, the oracle 5: older people
+resign less, so a risk score passes over the few the plan would keep. 12 people are too few for a verdict, and
+that is a finding too: an audit by group needs groups large enough to read, which a single organisation's pilot
+rarely gives.
+
+**Parity costs almost nothing here.** Making the risk x segment rule choose 20% of women and 20% of men, by ranking
+within each group, changes the true resignations it prevents by +1.5%; choosing 20% of
+each age band, by -0.9% (risk model: +0.7% and
+-0.1%). When a constraint is that cheap, it is the better default: it makes
+the rule easier to explain to the people it leaves out.
 
 ## The same question on a real trial
 
@@ -238,10 +315,11 @@ inconclusive wave as proof that the plan fails, or the first pilot's figure as p
 
 - The effects are invented. The generator decides that stuck performers respond and engaged veterans do not; a real
   programme may work differently, which is the reason to run a pilot at all.
-- One intervention, one horizon. Twelve-month resignation ignores when people leave and what the plan costs in
-  manager time beyond the fixed figure.
-- In the first pilot everyone offered the plan received it; take-up below 100% enters only in the confirmatory wave,
-  at a rate that is assumed, not measured. Nobody leaves either pilot for reasons other than resignation.
+- One intervention, one twelve-month horizon. The months worked are counted inside the year; what happens after it,
+  and what the plan costs in manager time beyond the fixed figure, are not.
+- Take-up is one-sided (nobody in the control arm gets the plan), and both its drivers in the first pilot and its
+  rate in the confirmatory wave are assumed, not measured. Nobody leaves either pilot for reasons other than
+  resignation.
 - The confirmatory wave reuses the same 3,443 people a year later with fresh luck; a real year brings leavers,
   hires and a plan that managers deliver better or worse the second time.
 - The cost figures are assumptions; the grid above is the only defence against them.
