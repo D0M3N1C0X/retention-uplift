@@ -194,11 +194,54 @@ A programme that costs almost nothing, as hybrid work did here, is worth offerin
 concentrated; targeting matters when each place costs money, as the stay plan does. Restricting a working arrangement
 by gender would in any case be direct sex discrimination under EU law (Directive 2006/54/EC): the subgroup tells you where the effect is, not whom to exclude.
 
+## After the pilot: the confirmatory wave
+
+The rule above is chosen on this pilot. The next step a careful team takes is to check it on people it has not yet
+been measured on: next year, the risk x segment rule picks its 689 people from this pilot, half of them
+are offered the stay plan at random, and resignations are counted again. Two things change. The outcomes are drawn
+afresh (seeds from 2027, fixed before any wave was run), and **not everyone offered the plan takes it**:
+73% do, an assumption, and the plan works only on them. The wave was played forward
+200 times to show where a single one can land ([`followup.py`](../retention_uplift/followup.py)).
+
+- **The first pilot oversells its own choice.** Among the 689 people the rule picks, this pilot reads the
+  plan's effect as -11.4 points (±6.4 points). Their true effect, for those who receive
+  the plan, is -6.2 points: the reading is about 1.8
+  times the truth, because the same data chose the people and measured them. 196 of
+  200 confirmatory waves read a smaller effect than the first pilot did.
+- **The confirmatory wave is honest but weak.** Offering the plan moves resignations by -4.0 points on
+  average over the waves (the truth for the offer is -4.5 points; the gap is within what
+  200 waves can resolve). Divided by the share who took it up, the effect of receiving the plan is
+  -5.6 points. But a single wave's interval excludes zero in only **52 of
+  200**, and 27 waves point the wrong way.
+- **Take-up decides the size of the wave.** Every person offered who does not take the plan dilutes the measured
+  effect, and the people needed grow with the square of that dilution:
+
+| Take-up | Effect of the offer, mean over waves | Waves that confirm it | People for 80% power |
+|---:|---:|---:|---:|
+| 60% | -3.3 points | 42 of 200 | 2,820 per arm (5,640 chosen) |
+| 73% | -4.0 points | 52 of 200 | 1,817 per arm (3,634 chosen) |
+| 90% | -5.2 points | 69 of 200 | 1,084 per arm (2,168 chosen) |
+
+One example wave (seed 2027): 344 offered, 244 took the plan up
+(71%); resignations 26.7% against 30.7%, an
+effect of -4.0 points with an interval of -10.7 points to +2.8 points: inconclusive,
+although the plan works.
+
+**What that means in practice.** The rule's 689 people are 19% of what one confirmatory wave
+needs at 73% take-up: pooling waves would take about
+6 years. Two levers are faster. Raise take-up first, because
+at full take-up 748 people per arm would do; and confirm the plan's effect on a wider
+group than the rule's own picks, such as every segment named before the pilot, then target inside it. What a team should not do is read an
+inconclusive wave as proof that the plan fails, or the first pilot's figure as proof that it works.
+
 ## Limits
 
 - The effects are invented. The generator decides that stuck performers respond and engaged veterans do not; a real
   programme may work differently, which is the reason to run a pilot at all.
 - One intervention, one horizon. Twelve-month resignation ignores when people leave and what the plan costs in
   manager time beyond the fixed figure.
-- Randomisation is assumed perfect: everyone offered the plan received it, nobody left the pilot early.
+- In the first pilot everyone offered the plan received it; take-up below 100% enters only in the confirmatory wave,
+  at a rate that is assumed, not measured. Nobody leaves either pilot for reasons other than resignation.
+- The confirmatory wave reuses the same 3,443 people a year later with fresh luck; a real year brings leavers,
+  hires and a plan that managers deliver better or worse the second time.
 - The cost figures are assumptions; the grid above is the only defence against them.
