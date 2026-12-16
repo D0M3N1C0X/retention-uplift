@@ -9,8 +9,10 @@ from __future__ import annotations
 import json
 import math
 
-from . import public_trial, viz
+from . import fairness, public_trial, viz
 from .simulate import ROOT, TARGET_BASE_RATE
+
+OFFER_SHARE = 0.5 * math.erfc(1 / math.sqrt(2))   # share above one standard deviation of the outside option
 
 REPORTS = ROOT / "reports"
 FIG = REPORTS / "figures"
@@ -73,6 +75,25 @@ def figures(r: dict, p: dict) -> dict[str, str]:
         "This pilot overstates what every rule prevents",
         "Resignations prevented per 1,000 employees, treating 20%: what the pilot estimates against the truth",
         ylabel="per 1,000 employees", fmt=lambda v: f"{v:.0f}")
+    c = r["compliance"]
+    paths["takeup"] = viz.grouped_bar_chart(
+        FIG / "04_takeup.svg", ["Offered vs not", "Took it up vs not offered", "Took it up vs the rest",
+                                "Effect on takers (CACE)"],
+        {"Estimated from the pilot": [-c[k]["effect"] * 1000 for k in ("itt", "per_protocol", "as_treated", "cace")],
+         "True": [-c["true_itt"] * 1000] + [-c["true_cace"] * 1000] * 3},
+        "Comparing those who took the plan up with the rest overstates its effect",
+        "Resignations prevented per 1,000 people, four readings of the same follow-up against the truth",
+        ylabel="per 1,000 people", fmt=lambda v: f"{v:.0f}")
+
+    tm = r["timing"]
+    months = [str(k) for k in range(13)]
+    paths["timing"] = viz.line_chart(
+        FIG / "05_when_people_leave.svg", months,
+        {"Not offered": [(1 - v) * 100 for v in tm["survival_control"]],
+         "Offered the plan": [(1 - v) * 100 for v in tm["survival_offered"]]},
+        "The plan keeps people from the first month, and keeps them longer",
+        "Share of each arm who have resigned by the end of each month after the offer (the first pilot with take-up)",
+        ylabel="% resigned", fmt=lambda v: f"{v:.0f}%")
     return {k: v.relative_to(REPORTS).as_posix() for k, v in paths.items()}
 
 
@@ -152,6 +173,30 @@ def build() -> str:
         " | ".join(pct(x["top20_by_country"][c], 0) for c in ("IT", "PL", "DE", "ES")) + " |"
         for x in (risk, forest, hyb, orc))
 
+    c, tm, fa = r["compliance"], r["timing"], r["fairness"]
+    takeup_rows = "\n".join(
+        f"| {label} | {pts(c[k]['effect'])} | {pts(c[k]['ci'][0])} to {pts(c[k]['ci'][1])} | {pts(truth)} | {note} |"
+        for label, k, truth, note in (
+            ("Offered against not offered (intention to treat)", "itt", c["true_itt"], "Right, for the offer"),
+            ("Took it up against not offered (per protocol)", "per_protocol", c["true_cace"], "Biased: takers differ"),
+            ("Took it up against everyone else (as treated)", "as_treated", c["true_cace"], "Biased, and more so"),
+            ("Intention to treat ÷ take-up (effect on takers)", "cace", c["true_cace"], "Right, for those who take it")))
+    band_rows = " · ".join(f"{b['band']}: {pct(b['takeup'], 0)}" for b in c["takeup_by_engagement"])
+    hp = fa["parity"]["Risk x segment response"]
+    rp = fa["parity"]["Risk model"]
+    def reach(name: str, attr: str) -> str:
+        a = fa["rules"][name][attr]
+        order = ages if attr == "age" else sorted(a)
+        return " | ".join(f"{pct(a[g]['offer_rate'], 0)} / {pct(a[g]['persuadables_reached'], 0)}" for g in order)
+    ages = [label for label, _lo, _hi in fairness.AGE_BANDS]
+    age_head = " | ".join(f"{g}: chosen / persuadables reached" for g in ages)
+    age_rows = "\n".join(f"| {name} | {reach(name, 'age')} |" for name in
+                         ("Risk model", "Uplift forest", "Risk x segment response", "Oracle (truth)"))
+    gender_rows = "\n".join(f"| {name} | {reach(name, 'gender')} |" for name in
+                            ("Risk model", "Uplift forest", "Risk x segment response", "Oracle (truth)"))
+    old_age = ages[-1]
+    old_pers = fa["rules"]["Oracle (truth)"]["age"][old_age]["persuadables"]
+
     return f"""# Who to keep, not who will leave
 
 *Synthetic data throughout: a simulated, randomised stay-plan pilot on the {n:,} active employees of the synthetic
@@ -179,6 +224,48 @@ Treating everyone does not pay. At {pct(eco['replacement_share'], 0)} of salary 
 than it saves. The median salary needs the plan to cut the probability of resigning by
 **{eco['break_even_effect_at_median'] * 100:.1f} points** to pay back; the average cut is
 {abs(r['true_effect']) * 100:.1f}. Whether the plan is worth running depends entirely on who receives it.
+
+## When not everyone takes it up
+
+The pilot above assumes that everyone offered the plan received it. In a real pilot some decline it, and some
+managers never hold the conversation, and the people who decline are not a random draw. The same pilot was
+recorded again with take-up that depends on who people are ([`data/takeup.csv`](../data/takeup.csv),
+[`takeup.py`](../retention_uplift/takeup.py)): **{pct(c['takeup'], 0)}** of the {c['offered']:,} people offered took
+the plan up, fewer among the disengaged ({band_rows}). Someone who declines resigns as if never offered.
+
+| Reading | Effect on resignations | 95% interval | True effect it should match | Verdict |
+|---|---:|---:|---:|---|
+{takeup_rows}
+
+![Comparing those who took the plan up with the rest overstates its effect]({figs['takeup']})
+
+**Compare the arms as randomised, then divide by take-up.** The offered arm against the control arm measures the
+effect of *offering* the plan ({pts(c['itt']['effect'])}), diluted by the {pct(1 - c['takeup'], 0)} who declined.
+Comparing only those who took it up with the control arm is the tempting shortcut and the wrong one: takers resign
+at {pct(c['takers_rate'])}, but they are more engaged and less often holding an offer, and would have stayed more
+often anyway; decliners resign at {pct(c['decliners_rate'])}, above the control arm's {pct(c['control_rate'])}. The
+shortcut reads {pts(c['per_protocol']['effect'])}, about {c['per_protocol']['effect'] / c['true_cace']:.1f} times the truth.
+Because nobody in the control arm can get the plan, the offer is a valid instrument and the ratio of the arms'
+difference to the take-up rate is the effect on those who take it up: **{pts(c['cace']['effect'])}** against a true
+{pts(c['true_cace'])}. A business case built on the offer should use the first number; one that prices the plan per
+person who receives it, the last.
+
+## When people leave
+
+A resignation in month two leaves the seat empty ten months longer than one in month twelve, and a plan can delay an
+exit as well as prevent it. The same record gives the month of each resignation.
+
+![The plan keeps people from the first month, and keeps them longer]({figs['timing']})
+
+In the arm not offered the plan, **{pct(tm['control_leavers_first_quarter'], 0)}** of resignations happen in the first
+three months; in the generator's truth {pct(tm['true_early_offer_in_hand'], 0)} of these early leavers hold an
+offer, against {pct(OFFER_SHARE, 0)} of everyone, and an offer in hand cuts the plan's effect to a quarter. **Offer the
+plan early, and do not expect it to rescue a resignation already decided.** Over the twelve months, the offered arm worked
+**{tm['rmst_diff']:.2f} months more per person** (95% interval {tm['rmst_ci'][0]:.2f} to {tm['rmst_ci'][1]:.2f}), or
+**{tm['months_per_1000']:,.0f} months per 1,000 people offered**; the truth is {tm['true_months_per_1000']:,.0f}. About
+{pct(tm['from_prevented_per_1000'] / tm['months_per_1000'], 0)} of the gain comes from resignations prevented and
+{pct(tm['from_delayed_per_1000'] / tm['months_per_1000'], 0)} from resignations delayed: counting only whether people
+left misses the second part, and a vacancy priced by the month should count it.
 
 ## Who is who, in truth
 
@@ -282,10 +369,36 @@ Every rule driven by risk chooses more women than their share of the organisatio
 it. Gender is never a model input; it enters through the drivers of risk, which fall more often on women here
 (paid below 0.92 of band: {pct(dg['F']['below_092'], 0)} of women, {pct(dg['M']['below_092'], 0)} of men; Customer Service: {pct(dg['F']['customer_service'], 0)} against {pct(dg['M']['customer_service'], 0)}). Gender is kept for this
 check only. A rule that allocates a benefit at work must be
-explainable to the people it leaves out. The pre-named segments are; a forest needs the effort of a model card. Under
+explainable to the people it leaves out. The pre-named segments are; a forest needs the effort of a
+[model card](../docs/model_card.md). Under
 the EU AI Act, systems used to make decisions affecting work relationships are high-risk (Annex III, point 4); see the
 [AI Act HR readiness kit](https://github.com/D0M3N1C0X/ai-act-hr-readiness-kit) for the questions a deployer has to
 answer.
+
+Who is chosen is half the question; the other half is **who the plan would keep and the rule leaves out**. Each cell
+is the share of the group chosen / the share of the group's true persuadables chosen:
+
+| Rule | {" | ".join(sorted(fa['rules']['Risk model']['gender']))} |
+|---|---:|---:|
+{gender_rows}
+
+| Rule | {age_head} |
+|---|---:|---:|---:|
+{age_rows}
+
+The gender gap in offers does not become a gap in protection: every rule reaches a similar share of the women and
+the men it could keep. Age shows the same mechanism at a smaller scale. Only {old_pers} of the persuadables are aged
+{old_age}, and the risk x segment rule reaches {round(fa['rules']['Risk x segment response']['age'][old_age]['persuadables_reached'] * old_pers)}
+of them, the oracle {round(fa['rules']['Oracle (truth)']['age'][old_age]['persuadables_reached'] * old_pers)}: older people
+resign less, so a risk score passes over the few the plan would keep. {old_pers} people are too few for a verdict, and
+that is a finding too: an audit by group needs groups large enough to read, which a single organisation's pilot
+rarely gives.
+
+**Parity costs almost nothing here.** Making the risk x segment rule choose 20% of women and 20% of men, by ranking
+within each group, changes the true resignations it prevents by {-hp['gender']['cost_share'] * 100:+.1f}%; choosing 20% of
+each age band, by {-hp['age']['cost_share'] * 100:+.1f}% (risk model: {-rp['gender']['cost_share'] * 100:+.1f}% and
+{-rp['age']['cost_share'] * 100:+.1f}%). When a constraint is that cheap, it is the better default: it makes
+the rule easier to explain to the people it leaves out.
 
 ## The same question on a real trial
 
@@ -362,10 +475,11 @@ inconclusive wave as proof that the plan fails, or the first pilot's figure as p
 
 - The effects are invented. The generator decides that stuck performers respond and engaged veterans do not; a real
   programme may work differently, which is the reason to run a pilot at all.
-- One intervention, one horizon. Twelve-month resignation ignores when people leave and what the plan costs in
-  manager time beyond the fixed figure.
-- In the first pilot everyone offered the plan received it; take-up below 100% enters only in the confirmatory wave,
-  at a rate that is assumed, not measured. Nobody leaves either pilot for reasons other than resignation.
+- One intervention, one twelve-month horizon. The months worked are counted inside the year; what happens after it,
+  and what the plan costs in manager time beyond the fixed figure, are not.
+- Take-up is one-sided (nobody in the control arm gets the plan), and both its drivers in the first pilot and its
+  rate in the confirmatory wave are assumed, not measured. Nobody leaves either pilot for reasons other than
+  resignation.
 - The confirmatory wave reuses the same 3,443 people a year later with fresh luck; a real year brings leavers,
   hires and a plan that managers deliver better or worse the second time.
 - The cost figures are assumptions; the grid above is the only defence against them.

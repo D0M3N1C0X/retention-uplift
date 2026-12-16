@@ -224,5 +224,8 @@ def write(people: list[Person], out: Path = DATA) -> tuple[Path, Path]:
 
 
 if __name__ == "__main__":
-    for path in write(simulate()):
+    from . import takeup
+
+    _people = simulate()
+    for path in (*write(_people), *takeup.write(_people)):
         print(f"wrote {path.relative_to(ROOT)}")

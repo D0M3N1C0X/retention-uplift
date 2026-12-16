@@ -2,6 +2,20 @@
 
 What changed in the case and why, newest first. Figures quoted are the ones the pipeline produced at the time.
 
+## 0.3.0 · December 2026: the first pilot as a real one records it
+
+- **Take-up that depends on who people are** (`takeup.py`, `compliance.py`, report *When not everyone takes it up*):
+  the first pilot recorded again with 73% take-up, lower among the disengaged and those holding an offer.
+  Comparing those who took the plan up with the control arm reads −4.9 points against a true
+  −3.0; the offer's effect divided by take-up reads −3.3, with a delta-method interval whose
+  coverage a test checks.
+- **Timing** (`timing.py`, *When people leave*): the month of each resignation. The offered arm works
+  0.21 more months a person (truth 0.19), about a fifth of it from exits delayed rather than
+  prevented; 44% of resignations come in the first three months.
+- **Fairness beyond who is chosen** (`fairness.py`, *Who is chosen*): persuadables reached by gender and age, and the
+  price of choosing the same share of each group (+1.5% for gender, −0.9% for age, for the
+  recommended rule).
+
 ## 0.2.0 · December 2026: after the pilot
 
 - **The confirmatory wave** (report section *After the pilot*, `retention_uplift/followup.py`): the rule picks its

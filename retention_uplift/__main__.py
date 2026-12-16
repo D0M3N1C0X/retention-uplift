@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import sys
 
-from . import analysis, brief, followup, model_card, power, report, simulate
+from . import analysis, brief, followup, model_card, power, report, simulate, takeup
 
 USAGE = """usage: python3 -m retention_uplift COMMAND
 
-  simulate   regenerate data/pilot.csv and data/truth.csv from the fixed seed
+  simulate   regenerate data/pilot.csv, truth.csv and the take-up files from the fixed seeds
   analyse    fit every model on the pilot, write reports/results.json
   followup   play the confirmatory wave forward 200 times, write reports/followup.json
   power      repeat on many simulated pilots of several sizes (minutes), write reports/power.json
@@ -21,7 +21,8 @@ def main(argv: list[str] | None = None) -> int:
     args = sys.argv[1:] if argv is None else argv
     cmd = args[0] if args else "all"
     if cmd == "simulate":
-        for path in simulate.write(simulate.simulate()):
+        people = simulate.simulate()
+        for path in (*simulate.write(people), *takeup.write(people)):
             print(f"wrote {path.relative_to(simulate.ROOT)}")
     elif cmd in ("analyse", "analyze"):
         analysis.main()

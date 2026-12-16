@@ -39,6 +39,8 @@ modelling on a randomised pilot, and checks every model against a truth that onl
 | **At this organisation's size, uplift models lose to the risk score.** Over 30 simulated pilots: risk model 55% of the oracle, uplift forest 46%, T-learner 45%. | **Risk times the response of a few pre-named segments wins** (57%, better than risk in 20 of 30 pilots), and the uplift forest only overtakes everything at 30,000 people (66%). |
 | **The information is there**: the best rule on what an HR file records reaches 90% of the oracle. A single pilot is too small to learn it. | **One pilot overstates what any rule will deliver**, the oracle included: it estimates 31 resignations prevented per 1,000 where the truth is 20. Confirm before scaling. |
 | **The pilot oversells its own picks**: among the 689 people the rule chooses it reads the effect as −11.4 points; the truth is −6.2. | **A confirmatory wave of those 689, with 73% take-up, confirms the effect in only 52 of 200 simulations.** 80% power needs 1,817 people per arm: confirm wider, and raise take-up first. |
+| **Comparing those who took the plan up with the control arm reads −4.9 points; the truth is −3.0.** When take-up depends on who people are (73% here), takers would have stayed more often anyway. The offer's effect divided by take-up reads −3.3. | **The plan delays exits as well as preventing them**: 0.21 more months worked per person offered (truth 0.19), a fifth of it from resignations that still happen, later. Without it, 44% of resignations come in the first three months: offer it early. |
+| **Choosing the same share of women and men costs nothing**: the recommended rule prevents 1.5% more resignations with parity than without. | **Risk-led rules pass over older people the plan would keep**, but there are only 12 of them: an audit by group needs groups large enough to read. |
 
 **On a real trial** ([Trip.com's hybrid-work experiment](https://doi.org/10.1038/s41586-024-07500-2), 1,612
 people, published subgroup results): offering hybrid work to non-managers only would have prevented as many quits as
@@ -84,7 +86,7 @@ computer; the page's engine is held to the Python package's answers on every cha
 ## Run it
 
 ```bash
-python3 -m unittest discover -s tests   # 35 tests, about a second
+python3 -m unittest discover -s tests   # 47 tests, about a second
 node tests/js/check_engine.mjs          # the browser engine against Python
 python3 -m retention_uplift all         # simulate, analyse, follow up, report: under a minute
 python tools/render_brief.py            # the brief's PDF (needs Playwright and Chromium)

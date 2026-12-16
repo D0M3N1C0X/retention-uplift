@@ -76,18 +76,53 @@ run.
 The first pilot's reading of the effect among the rule's own picks is reported next to the waves: the same data chose
 the people and measured them, which is why it overstates.
 
-## 8. The model card and the brief (`model_card.py`, `brief.py`)
+## 8. Take-up in the first pilot (`takeup.py`, `compliance.py`)
+
+`takeup.follow` (seed 2027, its own generator, so the pilot's draws are untouched) gives each person a take-up type
+from a logistic model, so that, unlike the confirmatory wave's random 73%, those who decline differ from those who
+accept (engagement, stuck performer, offer in hand). Nobody in the control arm can get the plan:
+one-sided non-compliance. `compliance.run` reports four readings:
+
+| Reading | Formula | What it estimates |
+|---|---|---|
+| Intention to treat | rate(offered) − rate(not offered) | The effect of the offer |
+| Per protocol | rate(took it up) − rate(not offered) | Nothing causal: takers are selected |
+| As treated | rate(took it up) − rate(everyone else) | Nothing causal, and the decliners' higher risk is added |
+| Complier average causal effect | intention to treat ÷ take-up rate | The effect on those who take it up (Angrist, Imbens and Rubin, 1996) |
+
+The interval of the ratio is the delta method (`compliance.wald`): `Var(a/b) ≈ Var(a)/b² + a² Var(b)/b⁴ −
+2a Cov(a, b)/b³`, with the covariance of outcome and take-up in the offered arm. A test checks its coverage on 200
+simulated trials.
+
+## 9. Timing (`timing.py`)
+
+`takeup.follow` also gives each leaver a month: `1 + floor(12 u^2.5)` with an offer in hand, `1 + floor(12 u^1.2)`
+otherwise. A lost cause who takes the plan up leaves up to three months later in proportion to the plan's effect on
+them; a sleeping dog leaves in months 2 to 12. `timing.run` reads the observed months: cumulative exits by month per
+arm (nobody is censored before month 12), restricted mean months employed out of twelve (a leaver in month *m* counts
+*m* − 0.5), their difference between the arms with a bootstrap interval (1,000 resamples within arm, seed 7), and its
+split into exits prevented (difference in exit rates × the control leavers' average months lost) and exits delayed
+(the rest).
+
+## 10. Fairness (`fairness.py`)
+
+`fairness.run` reads gender and age, which are never model inputs. For each rule and group: the share chosen, and the
+share of the group's true persuadables chosen (equal opportunity, Hardt, Price and Srebro, 2016). For the risk model
+and the recommended rule, a parity version chooses the same share of every group by ranking within it
+(`fairness.top_within`), and the change in true resignations prevented is its price.
+
+## 11. The model card and the brief (`model_card.py`, `brief.py`)
 
 Both are generated from the three JSON files and the pilot, so they cannot disagree with the report. The brief is
 rendered to a one-page A4 PDF by `tools/render_brief.py` (Playwright and Chromium, run by hand); the SHA-256 of the
 HTML it was rendered from is committed beside it and a test fails if they drift apart.
 
-## 9. The browser tool (`web/`)
+## 12. The browser tool (`web/`)
 
 The page runs the pre-named-segment method on a team's own pilot file, in the browser. `tool_reference.py` is its
 Python twin; `tests/js/check_engine.mjs` checks 63 numbers between the two on every change.
 
-## 10. What CI checks
+## 13. What CI checks
 
 Lint, the unit tests on Python 3.10, 3.12 and 3.13, the browser engine against Python, then the whole pipeline from
 the seed, failing if any committed output in `data/`, `reports/`, `docs/model_card.md` or `deliverables/brief.html`
