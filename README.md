@@ -21,6 +21,8 @@
   <img alt="MIT licence" src="https://img.shields.io/badge/licence-MIT-6e6e73">
 </p>
 
+<p align="center"><sub>Runs on <b>Velatura</b>, the fictional company this portfolio's HR projects share: 4,000 people in Milan, Kraków, Munich and Barcelona, one employee file, one org chart (<a href="https://github.com/D0M3N1C0X/hr-people-analytics/tree/main/data#org---the-organisation-the-portfolio-shares">the register</a>). <a href="https://d0m3n1c0x.github.io/cases/one-organisation.html">Read them as one story</a>.</sub></p>
+
 An attrition model answers *who will leave*. A retention budget needs a different answer: **for whom does an
 intervention change the outcome**. The people most likely to resign are often the ones nothing will keep, and a
 conversation can unsettle someone who was staying. This repository builds that second answer end to end, uplift
