@@ -29,6 +29,10 @@ modelling on a randomised pilot, and checks every model against a truth that onl
 > synthetic organisation in [hr-people-analytics](https://github.com/D0M3N1C0X/hr-people-analytics). Each person's
 > true response is hidden in `data/truth.csv`; the models never read it.
 
+<!-- portfolio-status:start · generated from d0m3n1c0x.github.io/map/portfolio.json by tools/map.py; edit there, not here -->
+> **Status: synthetic demo.** Every model is scored against an effect known only because it is simulated. It has not been run on a real pilot, and it is not meant to decide about one person. Last checked: 21 December 2026.
+<!-- portfolio-status:end -->
+
 ## What it finds
 
 | | |

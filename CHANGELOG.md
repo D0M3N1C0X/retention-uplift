@@ -16,6 +16,9 @@ What changed in the case and why, newest first. Figures quoted are the ones the 
   price of choosing the same share of each group (+1.5% for gender, −0.9% for age, for the
   recommended rule).
 
+- **For contributors and first-time readers**: a status line in the README that says how far the project has been
+  tested, [CONTRIBUTING.md](CONTRIBUTING.md), issue forms and a pull request template.
+
 ## 0.2.0 · December 2026: after the pilot
 
 - **The confirmatory wave** (report section *After the pilot*, `retention_uplift/followup.py`): the rule picks its
