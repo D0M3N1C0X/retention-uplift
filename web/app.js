@@ -31,7 +31,7 @@ const T = {
     repl: "Cost of one resignation (% of annual pay)", replHint: "21% is the typical figure in Boushey and Glynn (2012)",
     avgPay: "Average annual pay (€)", avgPayHint: "Used when the file has no pay column",
     run: "Show the results",
-    errMissing: "These columns are needed: {cols}.", errRead: "The file could not be read: {msg}",
+    errMissing: "These columns are needed: {cols}.", errRead: "The file could not be read: {msg}", errEmpty: "The file has no rows.",
     errArms: "Each arm needs at least 20 people: the file has {nt} offered and {nc} not offered.",
     errEvents: "There are fewer than 10 resignations: too few to say anything.",
     errSkip: "{n} rows were left out because the offered or resigned column was not 1 or 0, for example row {row}: “{value}”.",
@@ -74,7 +74,7 @@ const T = {
     repl: "Costo di una dimissione (% della retribuzione annua)", replHint: "21% è il valore tipico in Boushey e Glynn (2012)",
     avgPay: "Retribuzione annua media (€)", avgPayHint: "Usata se il file non ha la colonna della retribuzione",
     run: "Mostra i risultati",
-    errMissing: "Servono queste colonne: {cols}.", errRead: "Il file non si legge: {msg}",
+    errMissing: "Servono queste colonne: {cols}.", errRead: "Il file non si legge: {msg}", errEmpty: "Il file non ha righe.",
     errArms: "Ogni gruppo ha bisogno di almeno 20 persone: il file ne ha {nt} con l'offerta e {nc} senza.",
     errEvents: "Ci sono meno di 10 dimissioni: troppo poche per dire qualcosa.",
     errSkip: "{n} righe sono state escluse perché la colonna dell'offerta o delle dimissioni non era 1 o 0, per esempio la riga {row}: “{value}”.",
@@ -117,9 +117,12 @@ function others() {
 
 async function load(fileOrText, name) {
   message("errore", "");
+  let read;
   try {
-    table = typeof fileOrText === "string" ? await readTable(new File([fileOrText], name, { type: "text/csv" })) : await readTable(fileOrText);
+    read = typeof fileOrText === "string" ? await readTable(new File([fileOrText], name, { type: "text/csv" }), { fields: FIELDS }) : await readTable(fileOrText, { fields: FIELDS });
   } catch (err) { message("errore", i18n.t("errRead", { msg: err.message })); return; }
+  if (!read.rows.length) { message("errore", i18n.t("errEmpty")); return; }
+  table = read;
   $("file-name").textContent = name || fileOrText.name;
   $("drop").classList.add("is-done");
   mapping = matchColumns(table.headers, FIELDS, savedMapping("uplift", table.headers)).mapping;

@@ -88,6 +88,8 @@ Two parts, each explainable on its own:
 
 1. **Risk.** A logistic regression on the control arm gives each person's probability of resigning within a year.
    Inputs: {inputs}. **{", ".join(PROTECTED).capitalize()} is never an input**; it is kept for the audit in section 5.
+   **Age is one**, and at work it is a protected ground (Directive 2000/78/EC): before real use, drop it or write down why
+   it is needed. The browser tool leaves it out by default.
 2. **Response.** The pilot measures, in each of a handful of segments named *before* the pilot from last year's exit
    reasons, the share of resignations the plan prevented (shrunk towards the average when a segment is small).
 

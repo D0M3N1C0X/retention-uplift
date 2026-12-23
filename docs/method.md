@@ -106,7 +106,8 @@ split into exits prevented (difference in exit rates × the control leavers' ave
 
 ## 10. Fairness (`fairness.py`)
 
-`fairness.run` reads gender and age, which are never model inputs. For each rule and group: the share chosen, and the
+`fairness.run` reads gender, which is never a model input, and age, which is one: age is a known driver of leaving, and the
+audit shows what using it does to the people it leaves out. The browser tool leaves age out by default. For each rule and group: the share chosen, and the
 share of the group's true persuadables chosen (equal opportunity, Hardt, Price and Srebro, 2016). For the risk model
 and the recommended rule, a parity version chooses the same share of every group by ranking within it
 (`fairness.top_within`), and the change in true resignations prevented is its price.

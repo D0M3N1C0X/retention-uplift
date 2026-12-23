@@ -2,8 +2,8 @@
 Who a targeting rule chooses, and what a fairer choice would cost.
 
 A rule that decides who is offered a benefit at work must be explainable to the people it leaves out, and it must
-not leave out one group for reasons that have nothing to do with the benefit. Gender and age are never model inputs
-here; they are kept for this audit only. Three questions, each answered for every rule against the truth:
+not leave out one group for reasons that have nothing to do with the benefit. Gender is never a model input;
+age is one, so the audit by age band shows what using it does. Three questions, each answered for every rule against the truth:
 
 - **Offer rate**: the share of each group the rule chooses.
 - **Persuadables reached**: of the people the plan would actually keep, the share of each group the rule chooses

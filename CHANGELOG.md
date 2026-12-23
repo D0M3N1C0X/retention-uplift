@@ -2,6 +2,16 @@
 
 What changed in the case and why, newest first. Figures quoted are the ones the pipeline produced at the time.
 
+## Unreleased
+
+Fixed, without changing any published number:
+
+- **Age is a model input, and the method said it was not.** The method and `fairness.py` listed age with gender as never
+  used; only gender is left out. The model card now says what that means before real use.
+- **The browser tool reads files as Excel saves them**: a tab-separated "Unicode text" file, a title above the columns or
+  a workbook whose first sheet is a cover note stopped the page. `tests/js/check_table.mjs` checks each in CI. An empty file
+  now says so instead of showing nothing.
+
 ## 0.3.0 · December 2026: the first pilot as a real one records it
 
 - **Take-up that depends on who people are** (`takeup.py`, `compliance.py`, report *When not everyone takes it up*):
