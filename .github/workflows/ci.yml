@@ -33,6 +33,8 @@ jobs:
         run: python3 -m unittest discover -s tests -v
       - name: The browser page's engine gives Python's answers
         run: node tests/js/check_engine.mjs
+      - name: The browser tool reads files as Excel saves them
+        run: node tests/js/check_table.mjs
       - name: Simulate, analyse, follow up and report (no dependencies to install)
         run: python3 -m retention_uplift all
       - name: Check the outputs are reproducible from the seed

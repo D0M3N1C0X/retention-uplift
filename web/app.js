@@ -118,7 +118,7 @@ function others() {
 async function load(fileOrText, name) {
   message("errore", "");
   try {
-    table = typeof fileOrText === "string" ? await readTable(new File([fileOrText], name, { type: "text/csv" })) : await readTable(fileOrText);
+    table = typeof fileOrText === "string" ? await readTable(new File([fileOrText], name, { type: "text/csv" }), { fields: FIELDS }) : await readTable(fileOrText, { fields: FIELDS });
   } catch (err) { message("errore", i18n.t("errRead", { msg: err.message })); return; }
   $("file-name").textContent = name || fileOrText.name;
   $("drop").classList.add("is-done");
