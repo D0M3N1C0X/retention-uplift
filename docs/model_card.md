@@ -8,7 +8,7 @@ structure, not the figures, is what carries over to a real deployment.*
 | **System** | A ranking of employees by resignations a stay plan would prevent, used to decide who is offered one |
 | **Classification** | Likely high-risk, Annex III point 4(b): it evaluates individuals and allocates a benefit at work |
 | **Role** | Provider and deployer: built and used by HR analytics for the employer's own staff (Art. 3(3), 16) |
-| **Version** | package 0.3.0; fitted on `data/pilot.csv`, SHA-256 `136224cdc809afb1…` |
+| **Version** | package 0.3.1; fitted on `data/pilot.csv`, SHA-256 `136224cdc809afb1…` |
 | **Trained on** | one randomised pilot: 3,443 people, 1,722 offered the plan, 441 resignations in 12 months |
 | **Recommended for use** | not yet: only after a confirmatory wave (section 4) |
 
