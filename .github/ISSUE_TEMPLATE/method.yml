@@ -1,0 +1,17 @@
+name: A question about the method
+description: Uplift modelling, evaluation, power, fairness, or the AI Act side.
+title: "[method] "
+labels: ["method"]
+body:
+  - type: textarea
+    id: question
+    attributes:
+      label: The question
+      description: What you are trying to decide, and what you have read here so far (report, method, model card, playbook).
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Your context
+      description: Organisation size, pilot or no pilot, constraints. Aggregate only, no person-level data.
