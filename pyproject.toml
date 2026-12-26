@@ -4,13 +4,31 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "retention-uplift"
-version = "0.3.1"
+version = "0.4.0"
 description = "Who to keep, not who will leave: uplift models for retention on a randomised pilot, standard library only."
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Domenico Perroni" }]
 requires-python = ">=3.10"
 dependencies = []
+keywords = ["uplift-modelling", "causal-inference", "people-analytics", "hr-analytics", "retention", "randomised-trial"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+]
+
+[project.urls]
+Homepage = "https://d0m3n1c0x.github.io/retention-uplift/tool/"
+Repository = "https://github.com/D0M3N1C0X/retention-uplift"
+Documentation = "https://github.com/D0M3N1C0X/retention-uplift/blob/main/docs/api.md"
+Changelog = "https://github.com/D0M3N1C0X/retention-uplift/blob/main/CHANGELOG.md"
 
 [project.scripts]
 retention-uplift = "retention_uplift.__main__:main"

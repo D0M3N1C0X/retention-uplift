@@ -2,6 +2,19 @@
 
 What changed in the case and why, newest first. Figures quoted are the ones the pipeline produced at the time.
 
+## 0.4.0 · 26 December 2026: an API a colleague can install
+
+- **Public API** (`docs/api.md`): the learners and the evaluation arithmetic are
+  re-exported from `retention_uplift` with an explicit `__all__`, covered by
+  `tests/test_api.py`. The simulation and report modules stay internal.
+- **Quickstart** (`docs/quickstart.md`): from a pilot CSV to a verdict in five
+  minutes, standard library only.
+- **PyPI packaging**: project URLs, keywords and classifiers in `pyproject.toml`,
+  and a trusted-publishing workflow that publishes on a GitHub release.
+- Issue forms for "I ran a pilot" and "a question about the method".
+
+No published number changes.
+
 ## 0.3.1 · 26 December 2026: corrections, no number moves
 
 Fixed, without changing any published number:
