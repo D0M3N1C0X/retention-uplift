@@ -1,0 +1,25 @@
+name: I ran a pilot
+description: You ran a randomised retention pilot and used (or tried) this method. Tell us what happened.
+title: "[pilot] "
+labels: ["pilot"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Real pilots are what this project is missing. Aggregate numbers only:
+        never paste person-level data, names, or anything your DPO would object to.
+  - type: input
+    id: size
+    attributes:
+      label: Pilot size
+      description: People offered, people in control, resignations in each arm.
+  - type: textarea
+    id: result
+    attributes:
+      label: What the method said, and what you did
+      description: Average effect, the rule you chose, the share treated, take-up if you measured it.
+  - type: textarea
+    id: friction
+    attributes:
+      label: Where it hurt
+      description: Data you could not get, segments you could not name in advance, approvals, anything the playbook did not warn you about.

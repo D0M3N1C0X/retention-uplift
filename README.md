@@ -33,6 +33,18 @@ modelling on a randomised pilot, and checks every model against a truth that onl
 > **Status: synthetic demo.** Every model is scored against an effect known only because it is simulated. It has not been run on a real pilot, and it is not meant to decide about one person. Last checked: 21 December 2026.
 <!-- portfolio-status:end -->
 
+## Install and quickstart
+
+```bash
+pip install retention-uplift
+```
+
+The public API is the learners and the evaluation arithmetic, re-exported from
+`retention_uplift`: [docs/api.md](docs/api.md) is the contract, and
+[docs/quickstart.md](docs/quickstart.md) goes from a pilot CSV to a verdict in
+five minutes. The simulation and report modules are the case study, not a
+promised interface.
+
 ## What it finds
 
 | | |
