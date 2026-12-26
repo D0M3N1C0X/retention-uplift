@@ -2,7 +2,7 @@
 
 What changed in the case and why, newest first. Figures quoted are the ones the pipeline produced at the time.
 
-## Unreleased
+## 0.3.1 · 26 December 2026: corrections, no number moves
 
 Fixed, without changing any published number:
 

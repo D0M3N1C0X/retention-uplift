@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "retention-uplift"
-version = "0.3.0"
+version = "0.3.1"
 description = "Who to keep, not who will leave: uplift models for retention on a randomised pilot, standard library only."
 readme = "README.md"
 license = { text = "MIT" }

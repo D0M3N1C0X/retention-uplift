@@ -175,8 +175,8 @@ before the pilot is read.</div>
 </ul></div>
 
 <footer>Synthetic employees and a simulated pilot; not HR or legal advice.
-<a href="{REPO_URL}/blob/master/reports/findings.md">Full report</a> ·
-<a href="{REPO_URL}/blob/master/docs/model_card.md">model card</a> ·
+<a href="{REPO_URL}/blob/main/reports/findings.md">Full report</a> ·
+<a href="{REPO_URL}/blob/main/docs/model_card.md">model card</a> ·
 <a href="{SITE_URL}tool/">run it on your own pilot</a> · <a href="{REPO_URL}">github.com/D0M3N1C0X/retention-uplift</a></footer>
 </main>
 </body>
