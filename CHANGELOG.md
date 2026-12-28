@@ -2,6 +2,18 @@
 
 What changed in the case and why, newest first. Figures quoted are the ones the pipeline produced at the time.
 
+## [Unreleased]
+
+Fixed in the browser tool; no published number changes:
+
+- **People without a salary counted at a hidden €35,000.** When the file has a pay column with empty cells, the page used
+  a figure from a field it does not show. It now uses the average of the salaries in the file.
+- **A file with dates in the resigned column explained nothing.** The page said there were too few resignations; it now
+  also says how many rows it left out and why, and how many empty cells it read as "no".
+- **Segments too small to test were mixed with the others**: they now come last.
+- **The Italian page wrote "other" and "missing"** and English numbers in segment names.
+- Half a person now rounds the way the Python package does it.
+
 ## 0.4.0 · 26 December 2026: an API a colleague can install
 
 - **Public API** (`docs/api.md`): the learners and the evaluation arithmetic are

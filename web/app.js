@@ -1,7 +1,7 @@
 // The "who to keep" page: read the pilot, match its columns, run web/engine.js, show the results.
 import { createI18n } from "./design/i18n.js";
 import { readTable, matchColumns, savedMapping, rememberMapping, normalise } from "./design/table.js";
-import { analyse } from "./engine.js";
+import { analyse, segmentName } from "./engine.js";
 
 const FIELDS = [
   { key: "treated", required: true, aliases: ["treatment", "offered", "trattato", "offerto", "programme", "program", "arm"] },
@@ -35,6 +35,8 @@ const T = {
     errArms: "Each arm needs at least 20 people: the file has {nt} offered and {nc} not offered.",
     errEvents: "There are fewer than 10 resignations: too few to say anything.",
     errSkip: "{n} rows were left out because the offered or resigned column was not 1 or 0, for example row {row}: “{value}”.",
+    errBlank: "{n} rows have an empty offered or resigned cell, read as “no”.",
+    missing: "missing", other: "other", everyone: "everyone",
     errTooMany: "Choose at most three segment columns.",
     kN: "People in the pilot", kWith: "Resigned, offered", kWithout: "Resigned, not offered", kEffect: "Effect",
     kEffectSub: "95% interval {lo} to {hi}",
@@ -78,6 +80,8 @@ const T = {
     errArms: "Ogni gruppo ha bisogno di almeno 20 persone: il file ne ha {nt} con l'offerta e {nc} senza.",
     errEvents: "Ci sono meno di 10 dimissioni: troppo poche per dire qualcosa.",
     errSkip: "{n} righe sono state escluse perché la colonna dell'offerta o delle dimissioni non era 1 o 0, per esempio la riga {row}: “{value}”.",
+    errBlank: "{n} righe hanno vuota la cella dell'offerta o delle dimissioni: vale come “no”.",
+    missing: "mancante", other: "altro", everyone: "tutti",
     errTooMany: "Scegli al massimo tre colonne per i segmenti.",
     kN: "Persone nel pilota", kWith: "Dimessi, con offerta", kWithout: "Dimessi, senza offerta", kEffect: "Effetto",
     kEffectSub: "intervallo al 95% da {lo} a {hi}",
@@ -169,13 +173,19 @@ function run() {
     decimalComma: table.decimalComma, avgSalary: Number($("stipendio").value) || 0,
     replacementShare: (Number($("sostituzione").value) || 0) / 100, planCost: Number($("costo").value) || 0,
   });
-  if (result.error === "arms") { message("avviso", i18n.t("errArms", { nt: result.nt, nc: result.nc })); return; }
-  if (result.error === "events") { message("avviso", i18n.t("errEvents")); return; }
-  if (result.skipped) message("avviso", i18n.t("errSkip", { n: result.skipped, row: result.errors[0]?.row, value: result.errors[0]?.value }));
+  const notes = [];
+  if (result.error === "arms") notes.push(i18n.t("errArms", { nt: result.nt, nc: result.nc }));
+  if (result.error === "events") notes.push(i18n.t("errEvents"));
+  if (result.skipped) notes.push(i18n.t("errSkip", { n: i18n.number(result.skipped), row: result.errors[0]?.row, value: result.errors[0]?.value }));
+  if (result.blanks) notes.push(i18n.t("errBlank", { n: i18n.number(result.blanks) }));
+  message("avviso", notes.join(" "));
+  if (result.error) { $("risultati").style.display = "none"; return; }
   draw();
   $("risultati").style.display = "block";
   reveal("risultati");
 }
+
+const segName = (s) => segmentName(s.parts, { missing: i18n.t("missing"), other: i18n.t("other"), number: (x) => i18n.number(x, Math.abs(x) >= 100 || Number.isInteger(x) ? 0 : 2) }) || i18n.t("everyone");
 
 function draw() {
   if (!result || result.error) return;
@@ -189,8 +199,8 @@ function draw() {
   $("seg-sub").textContent = i18n.t("segSub2");
   $("tab-seg").innerHTML = `<thead><tr><th>${esc(i18n.t("sSeg"))}</th><th class="num">${esc(i18n.t("sN"))}</th><th class="num">${esc(i18n.t("sWithout"))}</th><th class="num">${esc(i18n.t("sEffect"))}</th><th class="num">${esc(i18n.t("sCi"))}</th><th class="num">${esc(i18n.t("sP"))}</th></tr></thead><tbody>` +
     result.segments.map((s) => s.small
-      ? `<tr><td>${esc(s.segment)}</td><td class="num">${i18n.number(s.n, 0)}</td><td class="num" colspan="4">${esc(i18n.t("small"))}</td></tr>`
-      : `<tr><td>${esc(s.segment)}</td><td class="num">${i18n.number(s.n, 0)}</td><td class="num">${pct(s.rateControl)}</td><td class="num">${points(s.effect)}</td><td class="num">${points(s.lo)} … ${points(s.hi)}</td><td class="num">${i18n.number(s.pHolm, 3)}</td></tr>`).join("") + "</tbody>";
+      ? `<tr><td>${esc(segName(s))}</td><td class="num">${i18n.number(s.n, 0)}</td><td class="num" colspan="4">${esc(i18n.t("small"))}</td></tr>`
+      : `<tr><td>${esc(segName(s))}</td><td class="num">${i18n.number(s.n, 0)}</td><td class="num">${pct(s.rateControl)}</td><td class="num">${points(s.effect)}</td><td class="num">${points(s.lo)} … ${points(s.hi)}</td><td class="num">${i18n.number(s.pHolm, 3)}</td></tr>`).join("") + "</tbody>";
 
   const per = (x) => i18n.number(x * 1000, 0);
   $("tab-curve").innerHTML = `<thead><tr><th>${esc(i18n.t("cShare"))}</th><th class="num">${esc(i18n.t("cRandom"))}</th><th class="num">${esc(i18n.t("cRisk"))}</th><th class="num">${esc(i18n.t("cRule"))}</th><th class="num">${esc(i18n.t("cNet"))}</th></tr></thead><tbody>` +
