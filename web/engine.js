@@ -4,6 +4,7 @@
 // weighting, whether the two groups were alike to begin with, and who a method would choose.
 // Pure functions, no DOM: tests/js/check_engine.mjs runs them in Node against Python's answers.
 
+import { numbers } from "./design/values.js";
 import { METHODS, roundEven, scoreMethods } from "./learners.js";
 
 export { METHODS, folds, roundEven } from "./learners.js";
@@ -13,13 +14,10 @@ const MAX_LEVELS = 12;
 
 // ---------------------------------------------------------------- reading values
 
-export function num(v, decimalComma = false) {
-  if (typeof v === "number") return Number.isFinite(v) ? v : null;
-  let s = String(v ?? "").trim().replace(/[\s€$£%]/g, "");
-  if (!s) return null;
-  s = decimalComma ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
-  const x = Number(s);
-  return Number.isFinite(x) ? x : null;
+// The figures of one column, null where there is none: read together, because only the other cells tell what 1.234 means.
+export function figures(rows, col, decimalComma = false) {
+  const read = numbers(rows.map((r) => r[col]), decimalComma);
+  return (r) => read(r[col]) ?? null;
 }
 
 const YES = new Set(["1", "yes", "y", "true", "si", "sì", "s", "treated", "offered", "left", "resigned", "x"]);
@@ -35,7 +33,7 @@ export function flag(v) {
 // A column is numeric when nine values in ten or more read as numbers.
 export function describeColumn(rows, col, decimalComma) {
   const vals = rows.map((r) => r[col]).filter((v) => String(v ?? "").trim() !== "");
-  const nums = vals.map((v) => num(v, decimalComma)).filter((x) => x !== null);
+  const nums = rows.map(figures(rows, col, decimalComma)).filter((x) => x !== null);
   if (vals.length && nums.length >= 0.9 * vals.length) return { col, type: "numeric" };
   const counts = new Map();
   for (const v of vals) counts.set(String(v), (counts.get(String(v)) || 0) + 1);
@@ -46,15 +44,16 @@ export function describeColumn(rows, col, decimalComma) {
 // ---------------------------------------------------------------- encoding
 
 export function makeEncoder(specs, rows, decimalComma) {
-  const medians = new Map();
+  const medians = new Map(), read = new Map();
   for (const s of specs) if (s.type === "numeric") {
-    const v = rows.map((r) => num(r[s.col], decimalComma)).filter((x) => x !== null).sort((a, b) => a - b);
+    read.set(s.col, figures(rows, s.col, decimalComma));
+    const v = rows.map(read.get(s.col)).filter((x) => x !== null).sort((a, b) => a - b);
     medians.set(s.col, v.length ? v[Math.floor(v.length / 2)] : 0);
   }
   return (r) => {
     const out = [];
     for (const s of specs) {
-      if (s.type === "numeric") { const x = num(r[s.col], decimalComma); out.push(x === null ? medians.get(s.col) : x); }
+      if (s.type === "numeric") { const x = read.get(s.col)(r); out.push(x === null ? medians.get(s.col) : x); }
       else for (const lv of s.levels) if (lv !== s.base) out.push(String(r[s.col]) === lv ? 1 : 0);
     }
     return out;
@@ -63,14 +62,15 @@ export function makeEncoder(specs, rows, decimalComma) {
 
 // Segments: numeric columns cut at their thirds, categorical columns by level (the rarest folded into "other").
 export function makeSegmenter(specs, rows, decimalComma) {
-  const cuts = new Map();
+  const cuts = new Map(), read = new Map();
   for (const s of specs) if (s.type === "numeric") {
-    const v = rows.map((r) => num(r[s.col], decimalComma)).filter((x) => x !== null).sort((a, b) => a - b);
+    read.set(s.col, figures(rows, s.col, decimalComma));
+    const v = rows.map(read.get(s.col)).filter((x) => x !== null).sort((a, b) => a - b);
     cuts.set(s.col, [v[Math.floor(v.length / 3)], v[Math.floor((2 * v.length) / 3)]]);
   }
   return (r) => specs.map((s) => {
     if (s.type === "numeric") {
-      const x = num(r[s.col], decimalComma), [a, b] = cuts.get(s.col);
+      const x = read.get(s.col)(r), [a, b] = cuts.get(s.col);
       if (x === null) return { col: s.col, kind: "missing" };
       return x < a ? { col: s.col, kind: "below", b: a } : x < b ? { col: s.col, kind: "between", a, b } : { col: s.col, kind: "from", a: b };
     }
@@ -180,7 +180,7 @@ export function traits(rows, cols, decimalComma = false) {
   const out = [];
   for (const col of cols) {
     const d = describeColumn(rows, col, decimalComma);
-    if (d.type === "numeric") out.push({ col, level: null, values: rows.map((r) => num(r[col], decimalComma)) });
+    if (d.type === "numeric") out.push({ col, level: null, values: rows.map(figures(rows, col, decimalComma)) });
     else if (d.levels.length > 1 && d.count <= MAX_LEVELS) {
       for (const level of d.levels.length === 2 ? d.levels.slice(1) : d.levels) {   // of two levels, one says it all
         const values = rows.map((r) => (String(r[col] ?? "").trim() === "" ? null : String(r[col]) === level ? 1 : 0));
@@ -242,7 +242,7 @@ export function analyse(rows, { treated, left, salary, features = [], segments =
   const parts = R.map(seg);
   const keys = parts.map((p) => JSON.stringify(p));
   // A person without a salary counts at the average of the others; the page's own figure is for files with no pay column.
-  const paid = R.map((r) => (salary ? num(r[salary], decimalComma) : null));
+  const paid = R.map(salary ? figures(R, salary, decimalComma) : () => null);
   const known = paid.filter((x) => x !== null);
   const average = known.length ? known.reduce((a, b) => a + b, 0) / known.length : avgSalary ?? 0;
   const sal = paid.map((x) => x ?? average);

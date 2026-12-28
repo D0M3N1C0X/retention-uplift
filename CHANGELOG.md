@@ -4,6 +4,12 @@ What changed in the case and why, newest first. Figures quoted are the ones the 
 
 ## [Unreleased]
 
+Fixed:
+
+- **Files are read by the same code in every HR tool** ([design/](https://github.com/D0M3N1C0X/d0m3n1c0x.github.io/tree/main/design)): figures, dates, women and men, countries. CI
+  checks that the copy here is the original.
+- `0.8` in a file with decimal commas was read as 8, and `45000,50` in a file with points as 4,500,050.
+
 Added:
 
 - **Six methods compared in the browser tool**, not one: highest risk first, T-learner, X-learner, uplift forest, segment

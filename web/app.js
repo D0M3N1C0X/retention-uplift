@@ -35,7 +35,7 @@ async function load(fileOrText, name) {
   message("errore", "");
   let read;
   try {
-    read = typeof fileOrText === "string" ? await readTable(new File([fileOrText], name, { type: "text/csv" }), { fields: FIELDS }) : await readTable(fileOrText, { fields: FIELDS });
+    read = typeof fileOrText === "string" ? await readTable(new File([fileOrText], name, { type: "text/csv" }), { fields: FIELDS, loose: true }) : await readTable(fileOrText, { fields: FIELDS, loose: true });
   } catch (err) { message("errore", i18n.t("errRead", { msg: err.message })); return; }
   if (!read.rows.length) { message("errore", i18n.t("errEmpty")); return; }
   table = read;
@@ -43,7 +43,7 @@ async function load(fileOrText, name) {
   $("file-name").textContent = fileName;
   result = null; job++;
   $("drop").classList.add("is-done");
-  mapping = matchColumns(table.headers, FIELDS, savedMapping("uplift", table.headers)).mapping;
+  mapping = matchColumns(table.headers, FIELDS, savedMapping("uplift", table.headers), { loose: true }).mapping;
   const rest = others();
   segChoice = rest.filter((h) => DEFAULT_SEGMENTS.includes(normalise(h))).slice(0, 2);
   featChoice = rest.filter((h) => !PROTECTED.test(normalise(h)));
@@ -81,7 +81,7 @@ async function run() {
   segChoice = [...$("seg-cols").querySelectorAll("input:checked")].map((c) => c.dataset.col);
   featChoice = [...$("feat-cols").querySelectorAll("input:checked")].map((c) => c.dataset.col);
   if (segChoice.length > 3) { message("avviso", i18n.t("errTooMany")); return; }
-  rememberMapping("uplift", table.headers, mapping);
+  rememberMapping("uplift", table.headers, mapping, { device: true });
   const config = { treated: mapping.treated, left: mapping.left, salary: mapping.salary, features: featChoice, segments: segChoice,
     describe: table.headers.filter((h) => h !== mapping.treated && h !== mapping.left && !IDENTIFIER.test(normalise(h))),
     decimalComma: table.decimalComma, avgSalary: Number($("stipendio").value) || 0 };
