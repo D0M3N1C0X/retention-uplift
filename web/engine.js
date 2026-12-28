@@ -46,15 +46,15 @@ export function describeColumn(rows, col, decimalComma) {
 // ---------------------------------------------------------------- encoding
 
 export function makeEncoder(specs, rows, decimalComma) {
-  const medians = {};
+  const medians = new Map();
   for (const s of specs) if (s.type === "numeric") {
     const v = rows.map((r) => num(r[s.col], decimalComma)).filter((x) => x !== null).sort((a, b) => a - b);
-    medians[s.col] = v.length ? v[Math.floor(v.length / 2)] : 0;
+    medians.set(s.col, v.length ? v[Math.floor(v.length / 2)] : 0);
   }
   return (r) => {
     const out = [];
     for (const s of specs) {
-      if (s.type === "numeric") { const x = num(r[s.col], decimalComma); out.push(x === null ? medians[s.col] : x); }
+      if (s.type === "numeric") { const x = num(r[s.col], decimalComma); out.push(x === null ? medians.get(s.col) : x); }
       else for (const lv of s.levels) if (lv !== s.base) out.push(String(r[s.col]) === lv ? 1 : 0);
     }
     return out;
@@ -63,14 +63,14 @@ export function makeEncoder(specs, rows, decimalComma) {
 
 // Segments: numeric columns cut at their thirds, categorical columns by level (the rarest folded into "other").
 export function makeSegmenter(specs, rows, decimalComma) {
-  const cuts = {};
+  const cuts = new Map();
   for (const s of specs) if (s.type === "numeric") {
     const v = rows.map((r) => num(r[s.col], decimalComma)).filter((x) => x !== null).sort((a, b) => a - b);
-    cuts[s.col] = [v[Math.floor(v.length / 3)], v[Math.floor((2 * v.length) / 3)]];
+    cuts.set(s.col, [v[Math.floor(v.length / 3)], v[Math.floor((2 * v.length) / 3)]]);
   }
   return (r) => specs.map((s) => {
     if (s.type === "numeric") {
-      const x = num(r[s.col], decimalComma), [a, b] = cuts[s.col];
+      const x = num(r[s.col], decimalComma), [a, b] = cuts.get(s.col);
       if (x === null) return { col: s.col, kind: "missing" };
       return x < a ? { col: s.col, kind: "below", b: a } : x < b ? { col: s.col, kind: "between", a, b } : { col: s.col, kind: "from", a: b };
     }

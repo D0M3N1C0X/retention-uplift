@@ -32,7 +32,7 @@ export function workbook({ result, method, share, costs, t, methodName, segName,
     ...[balance, ...words].map(wide),
     [],
     [c(t("x_notes"), "bold")],
-    ...["rule1", "rule2"].map((r) => wide(t(r))), wide(t("rule3").replace(/<[^>]+>/g, "")), wide(t("x_people")),
+    ...["rule1", "rule2"].map((r) => wide(t(r))), wide(t("rule3").split(/<a [^>]*>|<\/a>/).join("")), wide(t("x_people")),
   ];
   const at = (label) => `'${t("x_summary")}'!$B$${summary.findIndex((r) => r[0] === t(label)) + 1}`;
   const offer = at("cost"), repl = at("repl");
