@@ -1,4 +1,4 @@
-// strumenti-design 1.2.0 · xlsx.js
+// strumenti-design 2.0.0 · xlsx.js
 // Reads and writes .xlsx files in the browser with no library: an .xlsx is a zip of XML files, and the browser
 // already knows how to inflate zip entries (DecompressionStream "deflate-raw"). Nothing is sent anywhere.
 //
@@ -148,12 +148,13 @@ const unescapeXml = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (m, e) =>
   e[0] === "#" ? String.fromCodePoint(e[1].toLowerCase() === "x" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10))
     : ENTITY[e] ?? m);
 const attr = (tag, name) => { const m = tag.match(new RegExp(`\\s${name}="([^"]*)"`)); return m ? unescapeXml(m[1]) : null; };
-const textOf = (xml) => [...xml.matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)].map((m) => unescapeXml(m[1])).join("");
+// Japanese files repeat each word in phonetic script (rPh): not part of the text.
+const textOf = (xml) => [...xml.replace(/<rPh\b[\s\S]*?<\/rPh>/g, "").matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)].map((m) => unescapeXml(m[1])).join("");
 
 // Built-in number formats that Excel shows as dates (ECMA-376, 18.8.30), and custom formats with date parts.
 const DATE_IDS = new Set([14, 15, 16, 17, 18, 19, 20, 21, 22, 27, 30, 36, 45, 46, 47, 50, 57]);
 function isDateFormat(code) {
-  const s = code.replace(/"[^"]*"|\[[^\]]*\]|\\./g, "");
+  const s = code.split(";")[0].replace(/"[^"]*"|\[[^\]]*\]|\\.|_./g, "");         // _x is a space as wide as x: "_D_M" is no date
   return /[dmy]/i.test(s) && !/^general$/i.test(s.trim());
 }
 
@@ -170,13 +171,14 @@ function serialToIso(serial, date1904) {
 
 export async function readXlsx(buffer) {
   const files = await unzip(buffer);
-  const get = (n) => (files[n] ? td.decode(files[n]) : "");
+  // some software names its tags <x:row>: the prefix says nothing, r:id apart
+  const get = (n) => (files[n] ? td.decode(files[n]).replace(/<(\/?)[A-Za-z][\w.-]*:(?=[A-Za-z])/g, "<$1") : "");
   const workbook = get("xl/workbook.xml");
   if (!workbook) throw new Error("not an .xlsx file");
   const date1904 = /<workbookPr[^>]*date1904="(1|true)"/.test(workbook);
   const rels = Object.fromEntries([...get("xl/_rels/workbook.xml.rels").matchAll(/<Relationship\b[^>]*>/g)]
     .map(([t]) => [attr(t, "Id"), attr(t, "Target")]));
-  const shared = [...get("xl/sharedStrings.xml").matchAll(/<si>([\s\S]*?)<\/si>/g)].map((m) => textOf(m[1]));
+  const shared = [...get("xl/sharedStrings.xml").matchAll(/<si\b[^>]*?(?:\/>|>([\s\S]*?)<\/si>)/g)].map((m) => textOf(m[1] || ""));
   const styles = get("xl/styles.xml");
   const custom = Object.fromEntries([...styles.matchAll(/<numFmt\b[^>]*>/g)]
     .map(([t]) => [Number(attr(t, "numFmtId")), attr(t, "formatCode") || ""]));
