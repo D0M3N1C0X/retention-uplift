@@ -132,16 +132,23 @@ export function makeSegmenter(specs, rows, decimalComma) {
     const v = rows.map((r) => num(r[s.col], decimalComma)).filter((x) => x !== null).sort((a, b) => a - b);
     cuts[s.col] = [v[Math.floor(v.length / 3)], v[Math.floor((2 * v.length) / 3)]];
   }
-  const fmt = (x) => (Math.abs(x) >= 100 ? Math.round(x).toLocaleString("en-GB") : String(Math.round(x * 100) / 100));
   return (r) => specs.map((s) => {
     if (s.type === "numeric") {
       const x = num(r[s.col], decimalComma), [a, b] = cuts[s.col];
-      if (x === null) return `${s.col}: missing`;
-      return x < a ? `${s.col} < ${fmt(a)}` : x < b ? `${s.col} ${fmt(a)}–${fmt(b)}` : `${s.col} ≥ ${fmt(b)}`;
+      if (x === null) return { col: s.col, kind: "missing" };
+      return x < a ? { col: s.col, kind: "below", b: a } : x < b ? { col: s.col, kind: "between", a, b } : { col: s.col, kind: "from", a: b };
     }
     const v = String(r[s.col] ?? "");
-    return `${s.col}: ${s.levels.slice(0, 6).includes(v) ? v : "other"}`;
-  }).join(" · ");
+    return s.levels.slice(0, 6).includes(v) ? { col: s.col, kind: "level", value: v } : { col: s.col, kind: "other" };
+  });
+}
+
+// A segment in words: its parts, in the reader's language and number format.
+const WORDS = { missing: "missing", other: "other", number: (x) => x.toLocaleString("en-GB", { maximumFractionDigits: Math.abs(x) >= 100 ? 0 : 2 }) };
+export function segmentName(parts, words = WORDS) {
+  const f = words.number;
+  return parts.map((p) => p.kind === "below" ? `${p.col} < ${f(p.b)}` : p.kind === "between" ? `${p.col} ${f(p.a)}–${f(p.b)}`
+    : p.kind === "from" ? `${p.col} ≥ ${f(p.a)}` : `${p.col}: ${p.kind === "level" ? p.value : words[p.kind]}`).join(" · ");
 }
 
 // ---------------------------------------------------------------- statistics
@@ -214,8 +221,14 @@ export function crossFit(X, keys, t, y) {
   return { risk, score };
 }
 
+// Python's round(): halves go to the even number, so both engines treat the same number of people.
+export function roundEven(x) {
+  const f = Math.floor(x), d = x - f;
+  return d > 0.5 || (d === 0.5 && f % 2) ? f + 1 : f;
+}
+
 export function treatTop(scores, share, ascending = true) {
-  const n = Math.round(scores.length * share);
+  const n = roundEven(scores.length * share);
   const order = scores.map((_, i) => i).sort((a, b) => (ascending ? scores[a] - scores[b] : scores[b] - scores[a]) || a - b);
   const chosen = new Array(scores.length).fill(0);
   for (const i of order.slice(0, n)) chosen[i] = 1;
@@ -252,15 +265,18 @@ export function analyse(rows, { treated, left, salary, features = [], segments =
   avgSalary = null, replacementShare = 0.21, planCost = 600 }) {
   const errors = [];
   const clean = [];
+  let blanks = 0;   // an empty cell reads as "no": the page says how many there were
+  const empty = (v) => String(v ?? "").trim() === "";
   rows.forEach((r, i) => {
     const t = flag(r[treated]), y = flag(r[left]);
     if (t === null || y === null) { if (errors.length < 3) errors.push({ row: i + 2, value: t === null ? r[treated] : r[left] }); return; }
+    if (empty(r[treated]) || empty(r[left])) blanks++;
     clean.push({ r, t, y });
   });
   const t = clean.map((c) => c.t), y = clean.map((c) => c.y);
   const nt = t.reduce((a, b) => a + b, 0), nc = t.length - nt;
-  if (nt < 20 || nc < 20) return { error: "arms", nt, nc, skipped: rows.length - clean.length, errors };
-  if (y.reduce((a, b) => a + b, 0) < 10) return { error: "events", skipped: rows.length - clean.length, errors };
+  if (nt < 20 || nc < 20) return { error: "arms", nt, nc, blanks, skipped: rows.length - clean.length, errors };
+  if (y.reduce((a, b) => a + b, 0) < 10) return { error: "events", blanks, skipped: rows.length - clean.length, errors };
 
   const R = clean.map((c) => c.r);
   const featSpecs = features.map((c) => describeColumn(R, c, decimalComma));
@@ -268,8 +284,13 @@ export function analyse(rows, { treated, left, salary, features = [], segments =
   const enc = makeEncoder(featSpecs, R, decimalComma);
   const seg = makeSegmenter(segSpecs, R, decimalComma);
   const X = featSpecs.length ? R.map(enc) : R.map(() => [0]);
-  const keys = segSpecs.length ? R.map(seg) : R.map(() => "everyone");
-  const sal = R.map((r) => (salary ? num(r[salary], decimalComma) : null) ?? avgSalary ?? 0);
+  const parts = R.map(seg);
+  const keys = parts.map((p) => JSON.stringify(p));
+  // A person without a salary counts at the average of the others; the page's own figure is for files with no pay column.
+  const paid = R.map((r) => (salary ? num(r[salary], decimalComma) : null));
+  const known = paid.filter((x) => x !== null);
+  const average = known.length ? known.reduce((a, b) => a + b, 0) / known.length : avgSalary ?? 0;
+  const sal = paid.map((x) => x ?? average);
 
   const overall = diffCi(t, y);
 
@@ -278,12 +299,13 @@ export function analyse(rows, { treated, left, salary, features = [], segments =
   let segRows = [...byKey.entries()].map(([k, idx]) => {
     const tt = idx.map((i) => t[i]), yy = idx.map((i) => y[i]);
     const ntt = tt.reduce((a, b) => a + b, 0);
-    if (ntt < MIN_PER_ARM || tt.length - ntt < MIN_PER_ARM) return { segment: k, n: idx.length, small: true };
-    return { segment: k, n: idx.length, ...diffCi(tt, yy) };
+    const who = { segment: segmentName(parts[idx[0]]), parts: parts[idx[0]], n: idx.length };
+    if (ntt < MIN_PER_ARM || tt.length - ntt < MIN_PER_ARM) return { ...who, small: true };
+    return { ...who, small: false, ...diffCi(tt, yy) };
   });
   const tested = segRows.filter((s) => !s.small);
   holm(tested.map((s) => s.p)).forEach((a, j) => { tested[j].pHolm = a; });
-  segRows = segRows.sort((a, b) => (a.small - b.small) || ((a.effect ?? 0) - (b.effect ?? 0)) || (a.segment < b.segment ? -1 : 1));
+  segRows = segRows.sort((a, b) => (Number(a.small) - Number(b.small)) || ((a.effect ?? 0) - (b.effect ?? 0)) || (a.segment < b.segment ? -1 : 1));
 
   const { risk, score } = crossFit(X, keys, t, y);
   const negRisk = risk.map((v) => -v);
@@ -296,6 +318,6 @@ export function analyse(rows, { treated, left, salary, features = [], segments =
   });
   const best = curve.reduce((a, c) => (c.netRule > a.netRule ? c : a), curve[0]);
 
-  return { n: t.length, skipped: rows.length - clean.length, errors, overall, segments: segRows, curve, best,
+  return { n: t.length, skipped: rows.length - clean.length, blanks, errors, overall, segments: segRows, curve, best,
     features: featSpecs.map((s) => s.col), segmentColumns: segSpecs.map((s) => s.col), salaryKnown: !!salary };
 }
