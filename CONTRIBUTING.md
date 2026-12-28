@@ -20,6 +20,7 @@ cd retention-uplift
 python3 -m retention_uplift all              # simulate, analyse and report, no dependencies to install
 python3 -m unittest discover -s tests        # the test suite
 node tests/js/check_engine.mjs               # the browser page gives Python's answers
+node tests/js/check_report.mjs               # the Excel workbook
 pip install ruff==0.16.10 && ruff check .    # style
 ```
 

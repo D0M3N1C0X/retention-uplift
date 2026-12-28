@@ -60,6 +60,11 @@ pilots, fixed in advance), drawn with replacement from the organisation. The *in
 their effect averaged over what no file records (outside option and effect noise, 100 draws): the best any rule on HR
 data can do. Slow, so `reports/power.json` is committed and not recomputed in CI.
 
+**Keeping the winner (`choosing.py`).** On further simulated pilots of 1,000, 3,443 and 10,000 people (100, 100 and 20,
+fixed in advance, with seeds of their own), all six rules are scored at 20% of offers as the browser tool scores them,
+and the one with the most resignations prevented *on the pilot* is kept. The truth then says what it delivers, against
+the rules named beforehand. Also slow, so `reports/choosing.json` is committed.
+
 ## 7. The confirmatory wave (`followup.py`)
 
 The rule is fitted once on the whole first pilot and picks its 20%. A second wave offers the plan to half of those
@@ -120,8 +125,22 @@ HTML it was rendered from is committed beside it and a test fails if they drift 
 
 ## 12. The browser tool (`web/`)
 
-The page runs the pre-named-segment method on a team's own pilot file, in the browser. `tool_reference.py` is its
-Python twin; `tests/js/check_engine.mjs` checks 63 numbers between the two on every change.
+The page runs the six rules on a team's own pilot file, in the browser, with the segments the team names. `compare.py`
+is its Python twin:
+
+- **Folds without a draw**: within each arm, in file order, the i-th person goes to fold i mod 5.
+- **The yardstick is highest risk first.** Each other rule is compared with it person by person, so the noise they share
+  cancels; the five p-values at a share are Holm-adjusted. Intervals treat the scores as given, as in section 4.
+- **Net value** is the annual pay of the resignations prevented times the cost of one, minus the offers.
+- **Were the groups alike?** Every column known before the pilot is compared between the arms (a z-test per number or
+  category, Holm-adjusted). A difference beyond chance means the offer was not random or the column came after it.
+- **Who would be chosen**: averages and shares among the chosen against everyone, groups under ten left out. The page and
+  its workbook never list or rank people.
+
+`web/learners.js` draws its random numbers as Python does (Mersenne Twister, `random.sample`), so the forest has the same
+trees. `tests/js/check_engine.mjs` checks about 4,000 numbers between the two on every change, and
+`tests/js/check_report.mjs` the Excel workbook. What the page quotes from the simulations is `web/evidence.json`,
+written from `reports/power.json` and `reports/choosing.json`.
 
 ## 13. What CI checks
 

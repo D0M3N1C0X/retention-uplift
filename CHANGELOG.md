@@ -4,6 +4,22 @@ What changed in the case and why, newest first. Figures quoted are the ones the 
 
 ## [Unreleased]
 
+Added:
+
+- **Six methods compared in the browser tool**, not one: highest risk first, T-learner, X-learner, uplift forest, segment
+  effect, risk x segment response. Each has its interval and a paired test against highest risk first, at any share of
+  offers. The forest grows the same trees as Python's.
+- **The results in Excel**: summary, methods, shares, segments, who is chosen, whether the groups were alike. Net values
+  are formulas on the two costs. Group figures only.
+- **Were the two groups alike?** The page warns when the offer does not look random.
+- **Who would be chosen**, by sex and age too, which the page promised and did not show.
+- **`choosing.py`**: keeping the method that looks best on one pilot promises 14.7 resignations prevented per 1,000 and
+  delivers 10.1; naming the method beforehand delivers 10.9. New section in the report.
+- `compare_methods` in the public API; `SegmentLearner` and `RiskTimesResponse` accept your own segments.
+
+Reworded: "one pilot overstates what any rule will deliver" was too general. This pilot does; over many pilots the
+figure that promises too much is that of the rule picked because it looked best.
+
 Fixed in the browser tool; no published number changes:
 
 - **People without a salary counted at a hidden €35,000.** When the file has a pay column with empty cells, the page used

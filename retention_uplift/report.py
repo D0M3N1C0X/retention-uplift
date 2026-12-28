@@ -107,6 +107,12 @@ def build() -> str:
     tl, xl = by(m, "T-learner"), by(m, "X-learner")
     eco = r["economics"]
     small = p["sizes"]["3443"]["models"]
+    ch = json.loads((REPORTS / "choosing.json").read_text(encoding="utf-8"))["sizes"]
+    luck = ch["3443"]
+    luck_table = "\n".join(
+        f"| {int(n):,} | {c['pilots']} | {c['kept_promised']:.1f} | {c['kept_delivered']:.1f} | "
+        f"{c['named_delivered']:.1f} | {c['methods']['risk']['delivered']:.1f} | {c['kept_was_best']} | "
+        f"{c['named_better_than_kept']} |" for n, c in ch.items())
     big_key = max(p["sizes"], key=int)
     big = p["sizes"][big_key]["models"]
     segs = r["segments_true"]
@@ -334,6 +340,23 @@ roughly {round(r['resigned'])} resignations is too small for a flexible model to
 one pilot. It should keep its risk model, name a few segments before the pilot from what exit interviews already
 say (here: time since promotion, pay against band, engagement), measure the plan's effect in each, and drop the
 segments where the plan does nothing. Pooling pilots across years or entities is what makes a forest worth it.
+
+## Why not keep the method that looks best?
+
+A team can run all six methods on its pilot, and the [browser tool](https://d0m3n1c0x.github.io/retention-uplift/tool/)
+does. The tempting next step is to keep the winner. On fresh simulated pilots
+([`choosing.py`](../retention_uplift/choosing.py)), with 20% of people offered the plan:
+
+| Pilot size | Pilots | The winner promises | The winner delivers | Risk x segment, named before | Highest risk first, named before | Pilots where the winner was truly best | Pilots where risk x segment beat the winner |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+{luck_table}
+
+Middle columns: resignations prevented per 1,000 people. At {3443:,} people the winner promises
+{luck['kept_promised']:.1f} and delivers {luck['kept_delivered']:.1f}, less than either method named before the pilot,
+and it is truly the best of the six in {luck['kept_was_best']} pilots of {luck['pilots']}. The noise in one pilot is larger than the
+distance between the methods, so the winner is mostly the luckiest. Across those {luck['pilots']} pilots a method beat highest
+risk first after Holm's correction {"once" if luck['clear_wins'] == 1 else f"{luck['clear_wins']} times"}{", and that win was false" if luck['clear_wins'] == 1 and not luck['clear_wins_true'] else ""}. **Name the method before the pilot, and read the comparison as a check on it.**
+Naming risk x segment rather than plain risk is worth little at this size: {luck['named_delivered']:.1f} against {luck['methods']['risk']['delivered']:.1f}.
 
 ## The segments, as the pilot measures them
 

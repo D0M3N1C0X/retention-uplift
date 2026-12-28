@@ -1,7 +1,10 @@
 // The "who to keep" page: read the pilot, match its columns, run web/engine.js, show the results.
 import { createI18n } from "./design/i18n.js";
 import { readTable, matchColumns, savedMapping, rememberMapping, normalise } from "./design/table.js";
-import { analyse, segmentName } from "./engine.js";
+import { analyse, METHODS, SHARES, segmentName, treatTop, profile } from "./engine.js";
+import { intervals, curves } from "./charts.js";
+import { workbook } from "./report.js";
+import { T } from "./text.js";
 
 const FIELDS = [
   { key: "treated", required: true, aliases: ["treatment", "offered", "trattato", "offerto", "programme", "program", "arm"] },
@@ -9,105 +12,14 @@ const FIELDS = [
   { key: "salary", required: false, aliases: ["base_salary_eur", "salary_eur", "base_salary", "pay", "retribuzione", "ral", "stipendio"] },
 ];
 const PROTECTED = /^(gender|sex|sesso|genere|age|eta|nationality|nazionalita|citizenship|ethnicity|disability|employee_id|id|matricola|name|nome)$/;
+const IDENTIFIER = /^(employee_?(id|code|number)|id|matricola|codice|badge|name|nome|surname|cognome|e_?mail)$/;
 const DEFAULT_SEGMENTS = ["months_since_promotion", "compa_ratio"];
-
-const T = {
-  en: {
-    brand: "Retention uplift", eyebrow: "Who to keep · from your own retention pilot",
-    title: "Who should the retention programme go to?",
-    lead: "Load a pilot in which a programme was offered at random to some employees and not others, with who resigned afterwards. You get the average effect, where it works and where it does not, and how many resignations each share of offers would prevent, in people and in euros.",
-    privacy: "Your file stays on this computer: it is read by this page and sent nowhere. Go offline after the page has loaded and it still works.",
-    step1: "Your pilot",
-    step1sub: "One row per employee in the pilot: whether they were offered the programme (1 or 0), whether they resigned in the period you follow (1 or 0), and any columns you know from before the pilot: pay against band, engagement, tenure, department.",
-    drop: "Choose the file, or drop it here", dropHint: ".xlsx or .csv", sample: "Try it on the example: a simulated pilot of 3,443 people",
-    step2: "Check the columns and the costs", none: "— not in the file —",
-    f_treated: "Offered the programme", f_left: "Resigned", f_salary: "Annual pay",
-    h_treated: "1 or 0, assigned at random", h_left: "1 or 0, over the period followed", h_salary: "optional: values each resignation at its own pay",
-    segTitle: "Segments to test (up to three, named before the pilot)",
-    segSub: "Numbers are cut into thirds. Choose what your exit interviews already point to; testing every column finds effects that are not there.",
-    featTitle: "Columns the risk model may use",
-    featSub: "Only what was known before the pilot. Sex, age and nationality are left out by default: use them to check who is chosen, not to choose.",
-    cost: "Cost of one offer (€)", costHint: "Manager and HR time plus any budget",
-    repl: "Cost of one resignation (% of annual pay)", replHint: "21% is the typical figure in Boushey and Glynn (2012)",
-    avgPay: "Average annual pay (€)", avgPayHint: "Used when the file has no pay column",
-    run: "Show the results",
-    errMissing: "These columns are needed: {cols}.", errRead: "The file could not be read: {msg}", errEmpty: "The file has no rows.",
-    errArms: "Each arm needs at least 20 people: the file has {nt} offered and {nc} not offered.",
-    errEvents: "There are fewer than 10 resignations: too few to say anything.",
-    errSkip: "{n} rows were left out because the offered or resigned column was not 1 or 0, for example row {row}: “{value}”.",
-    errBlank: "{n} rows have an empty offered or resigned cell, read as “no”.",
-    missing: "missing", other: "other", everyone: "everyone",
-    errTooMany: "Choose at most three segment columns.",
-    kN: "People in the pilot", kWith: "Resigned, offered", kWithout: "Resigned, not offered", kEffect: "Effect",
-    kEffectSub: "95% interval {lo} to {hi}",
-    segResTitle: "Where it works and where it does not",
-    segSub2: "The programme's effect in each segment: resignation rate with it minus without it.",
-    sSeg: "Segment", sN: "People", sWithout: "Resigned without", sEffect: "Effect", sCi: "95% interval", sP: "Adjusted p",
-    small: "fewer than 10 per arm: not tested",
-    segNote: "A negative effect means fewer resignations with the programme. The adjusted p-value corrects for testing several segments at once (Holm): below 0.05 is a finding, above it a hypothesis for the next wave.",
-    curveTitle: "How many to offer it to",
-    curveSub: "Resignations prevented per 1,000 employees, against offering it to nobody, if the programme went to the given share of people, chosen two ways. Every person is scored by models that never saw them (five-fold cross-fitting).",
-    cShare: "Offered to", cRandom: "At random", cRisk: "Highest risk first", cRule: "Risk × segment response", cNet: "Net value, risk × segment",
-    bestNote: "On this pilot the best net value comes from offering it to {share} of people chosen by risk × segment response: {value}. Offering it to everyone: {all}.",
-    bestNone: "On this pilot no share of offers pays for itself at these costs. Offering it to everyone: {all}.",
-    rulesTitle: "Before acting on it",
-    rule1: "One pilot overstates what any rule will deliver: the rule is chosen and judged on the same people. Confirm it on a second wave before rolling it out.",
-    rule2: "Use it to decide the order and size of a supportive offer, never to withhold pay, promotion or development from anyone.",
-    rule3: "A rule that allocates something at work is high-risk under the AI Act if a model decides it: see the <a href=\"https://github.com/D0M3N1C0X/ai-act-hr-readiness-kit\">AI Act HR readiness kit</a>.",
-    print: "Print",
-    foot: "The calculations are the same as the <a href=\"https://github.com/D0M3N1C0X/retention-uplift\">repository's</a>, checked against its Python on every change. Built by Domenico Perroni.",
-  },
-  it: {
-    brand: "Retention uplift", eyebrow: "Chi trattenere · dal tuo pilota di retention",
-    title: "A chi dare il programma di retention?",
-    lead: "Carica un pilota in cui un programma è stato offerto a caso ad alcuni dipendenti e non ad altri, con chi si è dimesso dopo. Ottieni l'effetto medio, dove funziona e dove no, e quante dimissioni eviterebbe ogni quota di offerte, in persone e in euro.",
-    privacy: "Il file resta su questo computer: lo legge questa pagina e non viene inviato da nessuna parte. Dopo il caricamento della pagina funziona anche offline.",
-    step1: "Il tuo pilota",
-    step1sub: "Una riga per dipendente del pilota: se gli è stato offerto il programma (1 o 0), se si è dimesso nel periodo osservato (1 o 0) e le colonne note prima del pilota: retribuzione rispetto alla fascia, engagement, anzianità, reparto.",
-    drop: "Scegli il file, o trascinalo qui", dropHint: ".xlsx o .csv", sample: "Prova con l'esempio: un pilota simulato di 3.443 persone",
-    step2: "Controlla le colonne e i costi", none: "— non nel file —",
-    f_treated: "Programma offerto", f_left: "Dimesso", f_salary: "Retribuzione annua",
-    h_treated: "1 o 0, assegnato a caso", h_left: "1 o 0, nel periodo osservato", h_salary: "facoltativa: valuta ogni dimissione sulla retribuzione della persona",
-    segTitle: "Segmenti da verificare (al massimo tre, scelti prima del pilota)",
-    segSub: "I numeri sono divisi in terzi. Scegli ciò che le interviste di uscita già indicano: provare tutte le colonne trova effetti che non ci sono.",
-    featTitle: "Colonne che il modello di rischio può usare",
-    featSub: "Solo ciò che era noto prima del pilota. Sesso, età e nazionalità sono escluse in partenza: servono a controllare chi viene scelto, non a scegliere.",
-    cost: "Costo di un'offerta (€)", costHint: "Tempo di responsabile e HR più l'eventuale budget",
-    repl: "Costo di una dimissione (% della retribuzione annua)", replHint: "21% è il valore tipico in Boushey e Glynn (2012)",
-    avgPay: "Retribuzione annua media (€)", avgPayHint: "Usata se il file non ha la colonna della retribuzione",
-    run: "Mostra i risultati",
-    errMissing: "Servono queste colonne: {cols}.", errRead: "Il file non si legge: {msg}", errEmpty: "Il file non ha righe.",
-    errArms: "Ogni gruppo ha bisogno di almeno 20 persone: il file ne ha {nt} con l'offerta e {nc} senza.",
-    errEvents: "Ci sono meno di 10 dimissioni: troppo poche per dire qualcosa.",
-    errSkip: "{n} righe sono state escluse perché la colonna dell'offerta o delle dimissioni non era 1 o 0, per esempio la riga {row}: “{value}”.",
-    errBlank: "{n} righe hanno vuota la cella dell'offerta o delle dimissioni: vale come “no”.",
-    missing: "mancante", other: "altro", everyone: "tutti",
-    errTooMany: "Scegli al massimo tre colonne per i segmenti.",
-    kN: "Persone nel pilota", kWith: "Dimessi, con offerta", kWithout: "Dimessi, senza offerta", kEffect: "Effetto",
-    kEffectSub: "intervallo al 95% da {lo} a {hi}",
-    segResTitle: "Dove funziona e dove no",
-    segSub2: "L'effetto del programma in ogni segmento: tasso di dimissioni con il programma meno quello senza.",
-    sSeg: "Segmento", sN: "Persone", sWithout: "Dimessi senza", sEffect: "Effetto", sCi: "Intervallo al 95%", sP: "p corretto",
-    small: "meno di 10 per gruppo: non verificato",
-    segNote: "Un effetto negativo vuol dire meno dimissioni con il programma. Il p corretto tiene conto dei molti segmenti verificati insieme (Holm): sotto 0,05 è un risultato, sopra un'ipotesi per la prossima ondata.",
-    curveTitle: "A quanti offrirlo",
-    curveSub: "Dimissioni evitate ogni 1.000 dipendenti, rispetto a non offrirlo a nessuno, se il programma andasse alla quota indicata di persone, scelte in due modi. Ogni persona riceve un punteggio da modelli che non l'hanno vista (cross-fitting in cinque parti).",
-    cShare: "Offerto a", cRandom: "A caso", cRisk: "Prima il rischio più alto", cRule: "Rischio × risposta del segmento", cNet: "Valore netto, rischio × segmento",
-    bestNote: "Su questo pilota il valore netto migliore viene dall'offrirlo al {share} delle persone scelte con rischio × risposta del segmento: {value}. Offrirlo a tutti: {all}.",
-    bestNone: "Su questo pilota nessuna quota di offerte si ripaga con questi costi. Offrirlo a tutti: {all}.",
-    rulesTitle: "Prima di agire",
-    rule1: "Un solo pilota sopravvaluta ciò che ogni regola renderà: la regola è scelta e giudicata sulle stesse persone. Confermala su una seconda ondata prima di estenderla.",
-    rule2: "Usalo per decidere l'ordine e la dimensione di un'offerta di sostegno, mai per negare a qualcuno retribuzione, promozioni o sviluppo.",
-    rule3: "Una regola che assegna qualcosa sul lavoro è ad alto rischio per l'AI Act se la decide un modello: vedi il <a href=\"https://github.com/D0M3N1C0X/ai-act-hr-readiness-kit\">kit di preparazione all'AI Act per HR</a>.",
-    print: "Stampa",
-    foot: "I calcoli sono gli stessi del <a href=\"https://github.com/D0M3N1C0X/retention-uplift\">repository</a>, verificati contro il suo Python a ogni modifica. Realizzato da Domenico Perroni.",
-  },
-};
 
 const i18n = createI18n(T, "en");
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-let table = null, mapping = {}, result = null, segChoice = [], featChoice = [];
+let table = null, mapping = {}, result = null, segChoice = [], featChoice = [], evidence = null, fileName = "";
+let method = "rule", share = 0.2;
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const reveal = (id) => $(id).scrollIntoView({ behavior: still ? "auto" : "smooth", block: "start" });
 const message = (id, text) => { const el = $(id); el.textContent = text || ""; el.classList.toggle("is-shown", !!text); };
@@ -127,7 +39,9 @@ async function load(fileOrText, name) {
   } catch (err) { message("errore", i18n.t("errRead", { msg: err.message })); return; }
   if (!read.rows.length) { message("errore", i18n.t("errEmpty")); return; }
   table = read;
-  $("file-name").textContent = name || fileOrText.name;
+  fileName = name || fileOrText.name;
+  $("file-name").textContent = fileName;
+  result = null; job++;
   $("drop").classList.add("is-done");
   mapping = matchColumns(table.headers, FIELDS, savedMapping("uplift", table.headers)).mapping;
   const rest = others();
@@ -160,7 +74,7 @@ function drawMapping() {
   $("campo-stip").style.display = mapping.salary ? "none" : "";
 }
 
-function run() {
+async function run() {
   message("avviso", "");
   const missing = FIELDS.filter((f) => f.required && !mapping[f.key]).map((f) => i18n.t(`f_${f.key}`));
   if (missing.length) { message("avviso", i18n.t("errMissing", { cols: missing.join(", ") })); return; }
@@ -168,11 +82,19 @@ function run() {
   featChoice = [...$("feat-cols").querySelectorAll("input:checked")].map((c) => c.dataset.col);
   if (segChoice.length > 3) { message("avviso", i18n.t("errTooMany")); return; }
   rememberMapping("uplift", table.headers, mapping);
-  result = analyse(table.rows, {
-    treated: mapping.treated, left: mapping.left, salary: mapping.salary, features: featChoice, segments: segChoice,
-    decimalComma: table.decimalComma, avgSalary: Number($("stipendio").value) || 0,
-    replacementShare: (Number($("sostituzione").value) || 0) / 100, planCost: Number($("costo").value) || 0,
-  });
+  const config = { treated: mapping.treated, left: mapping.left, salary: mapping.salary, features: featChoice, segments: segChoice,
+    describe: table.headers.filter((h) => h !== mapping.treated && h !== mapping.left && !IDENTIFIER.test(normalise(h))),
+    decimalComma: table.decimalComma, avgSalary: Number($("stipendio").value) || 0 };
+  const mine = ++job;
+  busy(0);
+  try {
+    const res = await compute({ id: mine, rows: table.rows, config }, busy);
+    if (mine !== job) return;
+    result = res;
+  } catch (err) {
+    if (mine === job) { message("avviso", i18n.t("errRun", { msg: err.message })); $("risultati").style.display = "none"; }
+    return;
+  } finally { if (mine === job) busy(null); }
   const notes = [];
   if (result.error === "arms") notes.push(i18n.t("errArms", { nt: result.nt, nc: result.nc }));
   if (result.error === "events") notes.push(i18n.t("errEvents"));
@@ -180,37 +102,191 @@ function run() {
   if (result.blanks) notes.push(i18n.t("errBlank", { n: i18n.number(result.blanks) }));
   message("avviso", notes.join(" "));
   if (result.error) { $("risultati").style.display = "none"; return; }
-  draw();
   $("risultati").style.display = "block";
+  draw();
   reveal("risultati");
 }
 
+// The calculations run in a worker, started with the page so that it works offline; without one, on the page itself.
+let job = 0, worker = null;
+const waiting = new Map();
+try {
+  worker = new Worker("worker.js", { type: "module" });
+  worker.onmessage = ({ data }) => {
+    const w = waiting.get(data.id);
+    if (!w) return;
+    if (data.share !== undefined) { w.onStep(data.share); return; }
+    waiting.delete(data.id);
+    if (data.error) w.reject(new Error(data.error)); else w.resolve(data.result);
+  };
+  worker.onerror = () => {
+    worker = null;
+    for (const [id, w] of waiting) { waiting.delete(id); w.fallback(); }
+  };
+} catch { worker = null; }
+
+function compute({ id, rows, config }, step) {
+  const here = () => new Promise((ok, no) => setTimeout(() => { try { ok(analyse(rows, config)); } catch (err) { no(err); } }, 30));
+  const onStep = (x) => { if (id === job) step(x); };
+  if (!worker) return here();
+  return new Promise((resolve, reject) => {
+    waiting.set(id, { resolve, reject, onStep, fallback: () => here().then(resolve, reject) });
+    worker.postMessage({ id, rows, config });
+  });
+}
+
+function busy(x) {
+  $("calcola").disabled = x !== null;
+  $("calcola").textContent = x === null ? i18n.t("run") : i18n.t("running", { share: pct(x, 0) });
+}
+
 const segName = (s) => segmentName(s.parts, { missing: i18n.t("missing"), other: i18n.t("other"), number: (x) => i18n.number(x, Math.abs(x) >= 100 || Number.isInteger(x) ? 0 : 2) }) || i18n.t("everyone");
+const methodName = (m) => i18n.t(`m_${m}`);
+const per = (x, d = 0) => i18n.number(Math.round(x * 1000 * 10 ** d) / 10 ** d + 0, d);
+const signed = (x) => { const n = Math.round(x * 1000); return `${n > 0 ? "+" : n < 0 ? "−" : ""}${i18n.number(Math.abs(n))}`; };
+const costs = () => ({ share: (Number($("sostituzione").value) || 0) / 100, offer: Number($("costo").value) || 0 });
+const net = (row, c = costs()) => { const v = row.pay * c.share - row.offers * c.offer, e = 1.96 * row.paySe * c.share; return { v, lo: v - e, hi: v + e }; };
+const at = (m, s = share) => result.methods[m].shares[SHARES.indexOf(s)];
+const head = (cells) => `<thead><tr>${cells.map(([t, left]) => `<th${left ? "" : ' class="num"'}>${esc(t)}</th>`).join("")}</tr></thead>`;
+
+// The simulated pilots closest in size to this one.
+const closest = (sizes, n) => Object.keys(sizes).map(Number).sort((a, b) => Math.abs(Math.log(a / n)) - Math.abs(Math.log(b / n)))[0];
+
+function verdict() {
+  const out = [], s = pct(share, 0), o = result.overall;
+  if (o.lo <= 0 && o.hi >= 0) out.push(i18n.t("vNoEffect"));
+  if (share === 1) return [...out, i18n.t("vAll")];
+  const clear = METHODS.filter((m) => m !== "risk" && at(m).pHolm < 0.05);
+  for (const m of clear) out.push(i18n.t(at(m).gain > 0 ? "vBetter" : "vWorse", { m: methodName(m) }));
+  if (!clear.length) out.push(i18n.t("vSame", { share: s }));
+  const top = METHODS.reduce((a, m) => (at(m).prevented > at(a).prevented ? m : a));
+  if (evidence && at(top).prevented > at(method).prevented && !(clear.includes(top) && at(top).gain > 0)) {
+    const n = closest(evidence.choosing, result.n), c = evidence.choosing[n];
+    out.push(i18n.t("vTop", { m: methodName(top), pilots: c.pilots, n: i18n.number(n), promised: i18n.number(c.kept_promised), delivered: i18n.number(c.kept_delivered), named: i18n.number(c.named_delivered), risk: i18n.number(c.methods.risk.delivered) }));
+  }
+  return out;
+}
+
+function balanceNote() {
+  const bad = [...new Set(result.balance.filter((b) => b.pHolm < 0.05).map((b) => b.col))];
+  return { bad: bad.length > 0, text: bad.length ? i18n.t("balBad", { cols: bad.join(", ") }) : i18n.t("balOk", { n: new Set(result.balance.map((b) => b.col)).size }) };
+}
+
+// Characteristics of the people the method in use would choose: the protected ones first, then the largest gaps.
+function chosenProfile() {
+  const list = profile(result.traits, treatTop(result.scores[method], share)).map((r) => ({ ...r, first: PROTECTED.test(normalise(r.col)),
+    used: result.features.includes(r.col) || (["segments", "rule"].includes(method) && result.segmentColumns.includes(r.col)) }));
+  return list.sort((a, b) => b.first - a.first || (a.first ? 0 : Math.abs(b.gap) - Math.abs(a.gap)));
+}
+
+const traitValue = (r, x) => (r.level === null ? i18n.number(x, Math.abs(x) >= 100 ? 0 : Math.abs(x) >= 10 ? 1 : 2) : pct(x, 0));
+const gapText = (g) => `${g > 0.005 ? "+" : g < -0.005 ? "−" : ""}${i18n.number(Math.abs(g), 2)}`;
+
+function controls() {
+  document.querySelectorAll("[data-pick=method]").forEach((el) => { el.innerHTML = METHODS.map((m) => `<option value="${m}"${m === method ? " selected" : ""}>${esc(methodName(m))}</option>`).join(""); });
+  document.querySelectorAll("[data-pick=share]").forEach((el) => { el.innerHTML = SHARES.map((s) => `<option value="${s}"${s === share ? " selected" : ""}>${esc(pct(s, 0))}</option>`).join(""); });
+}
 
 function draw() {
-  if (!result || result.error) return;
+  if (!result || result.error || $("risultati").style.display === "none") return;
   const o = result.overall;
   $("kpis").innerHTML = [
     [i18n.t("kN"), i18n.number(result.n, 0), ""], [i18n.t("kWith"), pct(o.rateTreated), ""],
     [i18n.t("kWithout"), pct(o.rateControl), ""],
     [i18n.t("kEffect"), points(o.effect), i18n.t("kEffectSub", { lo: points(o.lo), hi: points(o.hi) })],
   ].map(([k, v, s]) => `<div class="s-kpi"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div>${s ? `<div class="k">${esc(s)}</div>` : ""}</div>`).join("");
+  const bal = balanceNote();
+  $("equilibrio").textContent = bal.text;
+  $("equilibrio").className = `s-msg is-shown ${bal.bad ? "is-error" : "is-info"}`;
 
   $("seg-sub").textContent = i18n.t("segSub2");
-  $("tab-seg").innerHTML = `<thead><tr><th>${esc(i18n.t("sSeg"))}</th><th class="num">${esc(i18n.t("sN"))}</th><th class="num">${esc(i18n.t("sWithout"))}</th><th class="num">${esc(i18n.t("sEffect"))}</th><th class="num">${esc(i18n.t("sCi"))}</th><th class="num">${esc(i18n.t("sP"))}</th></tr></thead><tbody>` +
+  $("tab-seg").innerHTML = head([[i18n.t("sSeg"), 1], [i18n.t("sN")], [i18n.t("sWithout")], [i18n.t("sEffect")], [i18n.t("sCi")], [i18n.t("sP")]]) + "<tbody>" +
     result.segments.map((s) => s.small
       ? `<tr><td>${esc(segName(s))}</td><td class="num">${i18n.number(s.n, 0)}</td><td class="num" colspan="4">${esc(i18n.t("small"))}</td></tr>`
       : `<tr><td>${esc(segName(s))}</td><td class="num">${i18n.number(s.n, 0)}</td><td class="num">${pct(s.rateControl)}</td><td class="num">${points(s.effect)}</td><td class="num">${points(s.lo)} … ${points(s.hi)}</td><td class="num">${i18n.number(s.pHolm, 3)}</td></tr>`).join("") + "</tbody>";
 
-  const per = (x) => i18n.number(x * 1000, 0);
-  $("tab-curve").innerHTML = `<thead><tr><th>${esc(i18n.t("cShare"))}</th><th class="num">${esc(i18n.t("cRandom"))}</th><th class="num">${esc(i18n.t("cRisk"))}</th><th class="num">${esc(i18n.t("cRule"))}</th><th class="num">${esc(i18n.t("cNet"))}</th></tr></thead><tbody>` +
-    result.curve.map((c) => `<tr${c === result.best && c.netRule > 0 ? ' class="row-best"' : ""}><td>${pct(c.share, 0)}</td><td class="num">${per(c.random)}</td><td class="num">${per(c.risk.mean)} ± ${per(1.96 * c.risk.se)}</td><td class="num">${per(c.rule.mean)} ± ${per(1.96 * c.rule.se)}</td><td class="num">${money(c.netRule)}</td></tr>`).join("") + "</tbody>";
-  const all = result.curve[result.curve.length - 1].netRule;
-  $("best-note").textContent = result.best.netRule > 0
-    ? i18n.t("bestNote", { share: pct(result.best.share, 0), value: money(result.best.netRule), all: money(all) })
-    : i18n.t("bestNone", { all: money(all) });
+  drawChoice();
 }
 
+// Everything that follows the method, the share and the costs.
+function drawChoice() {
+  if (!result || result.error || $("risultati").style.display === "none") return;
+  const mine = treatTop(result.scores[method], share), size = mine.reduce((a, b) => a + b, 0);
+  const same = (m) => treatTop(result.scores[m], share).reduce((a, c, i) => a + (c && mine[i]), 0) / size;
+  const near = evidence && closest(evidence.reached, result.n);
+  const range = (r) => `${per(r.prevented - 1.96 * r.se)} … ${per(r.prevented + 1.96 * r.se)}`;
+
+  $("verdetto").innerHTML = verdict().map((v) => `<p>${esc(v)}</p>`).join("");
+  $("graf-metodi").innerHTML = intervals({
+    W: Math.max(300, $("graf-metodi").clientWidth), title: esc(i18n.t("cmpTitle")), axis: esc(i18n.t("cmpAxis")), fmt: (v) => esc(i18n.number(v)),
+    rows: METHODS.map((m) => { const r = at(m); return { name: esc(methodName(m)), value: r.prevented * 1000, lo: (r.prevented - 1.96 * r.se) * 1000, hi: (r.prevented + 1.96 * r.se) * 1000, main: m === method,
+      tip: esc(`${methodName(m)}\n${i18n.t("cPrevented")}: ${per(r.prevented)} (${range(r)})\n${i18n.t("cNet")}: ${money(net(r).v)}`) }; }),
+  });
+  $("tab-metodi").innerHTML = head([[i18n.t("cMethod"), 1], [i18n.t("cPrevented")], [i18n.t("cGain")], [i18n.t("cP")], [i18n.t("cNet")], [i18n.t("cSame")], ...(near ? [[i18n.t("cReached")]] : [])]) + "<tbody>" +
+    METHODS.map((m) => { const r = at(m); return `<tr${m === method ? ' class="row-best"' : ""}><td>${esc(methodName(m))}</td><td class="num">${per(r.prevented)} ± ${per(1.96 * r.se)}</td><td class="num">${m === "risk" ? "–" : `${signed(r.gain)} ± ${per(1.96 * r.gainSe)}`}</td><td class="num">${m === "risk" ? "–" : i18n.number(r.pHolm, 3)}</td><td class="num">${money(net(r).v)}</td><td class="num">${m === method ? "–" : pct(same(m), 0)}</td>${near ? `<td class="num">${pct(evidence.reached[near][m], 0)}</td>` : ""}</tr>`; }).join("") + "</tbody>";
+  $("nota-metodi").textContent = near ? i18n.t("cmpNote", { pilots: evidence.reached[near].pilots, n: i18n.number(near) }) : "";
+  $("cosa-fanno").innerHTML = METHODS.map((m) => `<dt>${esc(methodName(m))}</dt><dd>${esc(i18n.t(`d_${m}`))}</dd>`).join("");
+
+  const random = (s) => -s * result.overall.effect, values = (m) => [0, ...result.methods[m].shares.map((r) => r.prevented * 1000)];
+  const others = METHODS.filter((m) => m !== method && m !== "risk");
+  const legend = [["main", methodName(method)], ...(method === "risk" ? [] : [["risk", methodName("risk")]]), ["random", i18n.t("random")], ["rest", i18n.t("others")]];
+  $("leg-curva").innerHTML = legend.map(([c, t]) => `<span><svg width="26" height="10" aria-hidden="true"><path d="M1 5H25" class="curve ${c}"/></svg>${esc(t)}</span>`).join("");
+  $("graf-curva").innerHTML = curves({
+    W: Math.max(300, $("graf-curva").clientWidth), title: esc(i18n.t("curveTitle")), xName: esc(i18n.t("curveX")), yName: esc(i18n.t("curveY")), fmt: (v) => esc(i18n.number(v)), pct: (v) => esc(pct(v, 0)), share,
+    series: [...others.map((m) => ({ cls: "rest", values: values(m) })), { cls: "random", values: [0, ...SHARES.map((s) => random(s) * 1000)] },
+      ...(method === "risk" ? [] : [{ cls: "risk", values: values("risk") }]),
+      { cls: "main", values: values(method), band: [[0, 0], ...result.methods[method].shares.map((r) => [(r.prevented - 1.96 * r.se) * 1000, (r.prevented + 1.96 * r.se) * 1000])] }],
+    tips: ["", ...SHARES.map((s) => esc([`${i18n.t("share")} ${pct(s, 0)}`, ...METHODS.map((m) => `${methodName(m)}: ${per(at(m, s).prevented)}`), `${i18n.t("random")}: ${per(random(s))}`].join("\n")))],
+  });
+  const rows = result.methods[method].shares, best = rows.reduce((a, r) => (net(r).v > net(a).v ? r : a));
+  $("tab-curva").innerHTML = head([[i18n.t("share"), 1], [i18n.t("cOffers")], [i18n.t("random")], [methodName("risk")], ...(method === "risk" ? [] : [[methodName(method)]]), [i18n.t("cNet")], [i18n.t("sCi")]]) + "<tbody>" +
+    rows.map((r, i) => { const v = net(r), k = result.methods.risk.shares[i]; return `<tr${r.share === share ? ' class="row-best"' : ""}><td>${pct(r.share, 0)}</td><td class="num">${i18n.number(r.offers)}</td><td class="num">${per(random(r.share))}</td><td class="num">${per(k.prevented)} ± ${per(1.96 * k.se)}</td>${method === "risk" ? "" : `<td class="num">${per(r.prevented)} ± ${per(1.96 * r.se)}</td>`}<td class="num">${money(v.v)}</td><td class="num">${money(v.lo)} … ${money(v.hi)}</td></tr>`; }).join("") + "</tbody>";
+  $("best-note").innerHTML = moneyNotes(best).map((x) => `<p>${esc(x)}</p>`).join("");
+
+  const who = chosenProfile(), shown = [...who.filter((r) => r.first), ...who.filter((r) => !r.first).slice(0, 8)];
+  $("chi").style.display = who.length ? "" : "none";
+  $("chi-sub").textContent = i18n.t("whoSub", { m: methodName(method), share: pct(share, 0) });
+  $("tab-chi").innerHTML = head([[i18n.t("wWhat"), 1], [i18n.t("wChosen")], [i18n.t("wAll")], [i18n.t("wGap")], [i18n.t("wUsed")]]) + "<tbody>" +
+    shown.map((r) => `<tr><td>${esc(r.col)}${r.level === null ? "" : `: ${esc(r.level)}`}</td><td class="num">${traitValue(r, r.chosen)}</td><td class="num">${traitValue(r, r.everyone)}</td><td class="num${Math.abs(r.gap) > 0.2 ? " far" : ""}">${gapText(r.gap)}</td><td class="num">${esc(i18n.t(r.used ? "yes" : "no"))}</td></tr>`).join("") + "</tbody>";
+}
+
+function moneyNotes(best) {
+  const euro = (v) => ({ lo: money(v.lo), hi: money(v.hi) }), here = net(at(method)), all = net(at(method, 1));
+  return [i18n.t("here", { m: methodName(method), share: pct(share, 0), offers: i18n.number(at(method).offers), prevented: per(at(method).prevented), net: money(here.v), ...euro(here) }),
+    net(best).v > 0 ? i18n.t("best", { share: pct(best.share, 0), value: money(net(best).v), ...euro(net(best)) }) : i18n.t("bestNone"),
+    i18n.t("all", { all: money(all.v), ...euro(all) })];
+}
+
+function download() {
+  const bytes = workbook({ result, method, share, costs: costs(), t: i18n.t, methodName, segName, file: fileName,
+    interval: i18n.t("kEffectSub", { lo: points(result.overall.lo), hi: points(result.overall.hi) }), words: verdict(), balance: balanceNote().text, who: chosenProfile(),
+    reached: evidence && evidence.reached[closest(evidence.reached, result.n)] });
+  const url = URL.createObjectURL(new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+  const a = Object.assign(document.createElement("a"), { href: url, download: `${i18n.t("x_fileName")}.xlsx` });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+// One tooltip for both charts.
+const tip = $("tip");
+const showTip = (e) => {
+  const el = e.target.closest?.("[data-tip]");
+  if (!el || !el.dataset.tip) { tip.hidden = true; return; }
+  tip.textContent = el.dataset.tip; tip.hidden = false;
+  tip.style.left = `${Math.max(8, Math.min(innerWidth - tip.offsetWidth - 8, e.clientX + 14))}px`;
+  tip.style.top = `${Math.max(8, e.clientY + 18 + tip.offsetHeight > innerHeight ? e.clientY - tip.offsetHeight - 12 : e.clientY + 18)}px`;
+};
+document.addEventListener("pointermove", showTip);
+document.addEventListener("pointerdown", showTip);
+document.addEventListener("scroll", () => { tip.hidden = true; }, { passive: true });
+
+document.querySelectorAll("[data-pick]").forEach((el) => el.addEventListener("change", () => {
+  if (el.dataset.pick === "method") method = el.value; else share = Number(el.value);
+  controls(); drawChoice();
+}));
+for (const id of ["costo", "sostituzione"]) $(id).addEventListener("input", drawChoice);
+let width = innerWidth;
+addEventListener("resize", () => { if (innerWidth !== width) { width = innerWidth; drawChoice(); } });
 $("file").addEventListener("change", (e) => e.target.files[0] && load(e.target.files[0]));
 const drop = $("drop");
 drop.addEventListener("dragover", (e) => { e.preventDefault(); drop.classList.add("is-over"); });
@@ -219,5 +295,9 @@ drop.addEventListener("drop", (e) => { e.preventDefault(); drop.classList.remove
 $("esempio").addEventListener("click", async () => load(await (await fetch("sample_pilot.csv")).text(), "sample_pilot.csv"));
 $("calcola").addEventListener("click", run);
 $("stampa").addEventListener("click", () => window.print());
-i18n.onChange(() => { if (table) drawMapping(); draw(); });
+$("excel").addEventListener("click", download);
+i18n.onChange(() => { if (table) drawMapping(); controls(); draw(); });
 i18n.apply();
+controls();
+// What the simulations say, read with the page; without it the page leaves those columns out.
+fetch("evidence.json").then((r) => (r.ok ? r.json() : null)).then((e) => { evidence = e; drawChoice(); }).catch(() => {});

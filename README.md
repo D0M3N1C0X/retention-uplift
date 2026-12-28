@@ -52,9 +52,10 @@ promised interface.
 | **The plan cuts resignations from 14.6% to 11.0%** in the pilot (−3.7 points, 95% interval −5.9 to −1.4); the true effect is −2.9. | **Offering it to everyone loses about €1.2 million**: at 21% of salary per resignation and €600 per plan, the average effect is far below the 7.9 points the median salary needs. |
 | **Only 115 of 3,443 people are persuadable**: they leave without the plan and stay with it. 373 leave whatever happens. | **The risk model sends 147 of its 689 plans to lost causes** and finds 44 persuadables; a rule that knew everyone's effect would find 79. |
 | **At this organisation's size, uplift models lose to the risk score.** Over 30 simulated pilots: risk model 55% of the oracle, uplift forest 46%, T-learner 45%. | **Risk times the response of a few pre-named segments wins** (57%, better than risk in 20 of 30 pilots), and the uplift forest only overtakes everything at 30,000 people (66%). |
-| **The information is there**: the best rule on what an HR file records reaches 90% of the oracle. A single pilot is too small to learn it. | **One pilot overstates what any rule will deliver**, the oracle included: it estimates 31 resignations prevented per 1,000 where the truth is 20. Confirm before scaling. |
+| **The information is there**: the best rule on what an HR file records reaches 90% of the oracle. A single pilot is too small to learn it. | **This pilot flatters every rule**, the oracle included: it estimates 31 resignations prevented per 1,000 where the truth is 20. Confirm before scaling. |
 | **The pilot oversells its own picks**: among the 689 people the rule chooses it reads the effect as −11.4 points; the truth is −6.2. | **A confirmatory wave of those 689, with 73% take-up, confirms the effect in only 52 of 200 simulations.** 80% power needs 1,817 people per arm: confirm wider, and raise take-up first. |
 | **Comparing those who took the plan up with the control arm reads −4.9 points; the truth is −3.0.** When take-up depends on who people are (73% here), takers would have stayed more often anyway. The offer's effect divided by take-up reads −3.3. | **The plan delays exits as well as preventing them**: 0.21 more months worked per person offered (truth 0.19), a fifth of it from resignations that still happen, later. Without it, 44% of resignations come in the first three months: offer it early. |
+| **Keeping the method that looks best on the pilot backfires**: over 100 simulated pilots the winner of six promises 14.7 resignations prevented per 1,000 and delivers 10.1; naming risk x segment beforehand delivers 10.9. | **Plain risk is hard to beat at this size**: 10.8 per 1,000 against 10.9 for risk x segment. In those 100 pilots a method beat it clearly once, and that win was false. |
 | **Choosing the same share of women and men costs nothing**: the recommended rule prevents 1.5% more resignations with parity than without. | **Risk-led rules pass over older people the plan would keep**, but there are only 12 of them: an audit by group needs groups large enough to read. |
 
 **On a real trial** ([Trip.com's hybrid-work experiment](https://doi.org/10.1038/s41586-024-07500-2), 1,612
@@ -84,9 +85,18 @@ flexible model becomes worth it.
 ## Try it on your own pilot
 
 [`web/`](web/) is a page an HR team opens in the browser: load the pilot (offered 1/0, resigned 1/0, anything known
-before), choose up to three segments named in advance, and get the average effect, the effect by segment with
-Holm-adjusted p-values, and resignations prevented and net value for each share of offers. The file never leaves the
-computer; the page's engine is held to the Python package's answers on every change. Open it locally with
+before), choose up to three segments and a method named in advance, and get:
+
+- whether the two groups were alike before the offer, as random assignment should give;
+- the average effect, and the effect by segment with Holm-adjusted p-values;
+- **the six methods compared** at any share of offers, each with its interval and tested against simply starting from the
+  highest risk, and what the simulations say about pilots of that size;
+- resignations prevented and net value for each share, and who the method would choose, by sex and age too;
+- **an Excel workbook** of all of it, where changing the two costs updates every net value. Group figures only: it never
+  lists or ranks people.
+
+The file never leaves the computer. The page's engine gives the Python package's answers, down to the same hundred trees
+in the forest, and CI checks it on every change. Open it locally with
 `python3 -m http.server -d web` and go to `localhost:8000`.
 
 ## What is in the repository
@@ -101,15 +111,17 @@ computer; the page's engine is held to the Python package's answers on every cha
 ## Run it
 
 ```bash
-python3 -m unittest discover -s tests   # 47 tests, about a second
+python3 -m unittest discover -s tests   # 61 tests, a few seconds
 node tests/js/check_engine.mjs          # the browser engine against Python
+node tests/js/check_report.mjs          # the Excel workbook
 python3 -m retention_uplift all         # simulate, analyse, follow up, report: under a minute
 python tools/render_brief.py            # the brief's PDF (needs Playwright and Chromium)
 python3 -m retention_uplift power       # the pilot-size Monte Carlo: about ten minutes
+python3 -m retention_uplift choosing    # what keeping the best-looking method costs: about five minutes
 ```
 
 No dependencies. Python 3.10 or later. Every number in the report, the model card and the brief is read from
-`reports/results.json`, `reports/power.json` and `reports/followup.json`; CI regenerates everything and fails if a
+the JSON files in `reports/`; CI regenerates everything and fails if a
 committed output changes.
 
 ## Limits

@@ -318,6 +318,39 @@ class UpliftForest:
         return out
 
 
+def segment_responses(keys, t, y, prior: float = 30.0) -> dict:
+    """The plan's effect in each segment, both arms' rates shrunk to the average with ``prior`` people.
+
+    ``effect`` is the change in the probability of resigning, ``relative`` the same as a share of the segment's own
+    resignations; the defaults are the averages, for a segment never seen in training.
+    """
+    cells: dict = {}
+    for key, ti, yi in zip(keys, t, y, strict=True):
+        s = cells.setdefault(key, [0, 0, 0, 0])   # treated n, treated left, control n, control left
+        s[0 if ti else 2] += 1
+        s[1 if ti else 3] += yi
+    nt, nc = sum(t), len(t) - sum(t)
+    rt = sum(yi for yi, ti in zip(y, t, strict=True) if ti) / nt
+    rc = sum(yi for yi, ti in zip(y, t, strict=True) if not ti) / nc
+    a = prior
+    effect, relative = {}, {}
+    for key, s in cells.items():
+        pt = (s[1] + a * rt) / (s[0] + a)
+        pc = (s[3] + a * rc) / (s[2] + a)
+        effect[key] = pt - pc
+        relative[key] = (pt - pc) / pc if pc > 0 else 0.0
+    return {"effect": effect, "relative": relative, "effect_default": rt - rc,
+            "relative_default": (rt - rc) / rc if rc else 0.0}
+
+
+def exit_reason_segment(row: list[float]) -> tuple:
+    """The case study's segments. Positions follow features.NUMERIC: compa_ratio, engagement_score, tenure_months,
+    months_since_promotion."""
+    compa, engagement, _, since_promo = row[0], row[1], row[2], row[3]
+    band = 0 if engagement < 50 else 2 if engagement >= 75 else 1
+    return (since_promo > 24, compa < 0.90, band)
+
+
 class SegmentLearner:
     """The pilot's effect inside a handful of segments an HR team would name before looking at the outcomes.
 
@@ -329,28 +362,16 @@ class SegmentLearner:
 
     name = "Pre-named segments"
 
-    def __init__(self, prior: float = 30.0):
-        self.prior = prior
+    segment = staticmethod(exit_reason_segment)
 
-    @staticmethod
-    def segment(row: list[float]) -> tuple:
-        # positions follow features.NUMERIC: compa_ratio, engagement_score, tenure_months, months_since_promotion
-        compa, engagement, _, since_promo = row[0], row[1], row[2], row[3]
-        band = 0 if engagement < 50 else 2 if engagement >= 75 else 1
-        return (since_promo > 24, compa < 0.90, band)
+    def __init__(self, prior: float = 30.0, segment=None):
+        self.prior = prior
+        if segment:
+            self.segment = segment
 
     def fit(self, X, t, y) -> SegmentLearner:
-        cells: dict[tuple, list[int]] = {}
-        for r, ti, yi in zip(X, t, y, strict=True):
-            s = cells.setdefault(self.segment(r), [0, 0, 0, 0])
-            s[0 if ti else 2] += 1
-            s[1 if ti else 3] += yi
-        nt, nc = sum(t), len(t) - sum(t)
-        rt = sum(yi for yi, ti in zip(y, t, strict=True) if ti) / nt
-        rc = sum(yi for yi, ti in zip(y, t, strict=True) if not ti) / nc
-        a = self.prior
-        self.effects = {k: (s[1] + a * rt) / (s[0] + a) - (s[3] + a * rc) / (s[2] + a) for k, s in cells.items()}
-        self.default = rt - rc
+        r = segment_responses([self.segment(x) for x in X], t, y, self.prior)
+        self.effects, self.default = r["effect"], r["effect_default"]
         return self
 
     def effect(self, X) -> list[float]:
@@ -367,28 +388,19 @@ class RiskTimesResponse:
 
     name = "Risk x segment response"
 
-    def __init__(self, l2: float = 1.0, prior: float = 30.0):
+    segment = staticmethod(exit_reason_segment)
+
+    def __init__(self, l2: float = 1.0, prior: float = 30.0, segment=None):
         self.l2, self.prior = l2, prior
+        if segment:
+            self.segment = segment
 
     def fit(self, X, t, y) -> RiskTimesResponse:
         self.risk = RiskModel(self.l2).fit(X, t, y)
-        cells: dict[tuple, list[int]] = {}
-        for r, ti, yi in zip(X, t, y, strict=True):
-            s = cells.setdefault(SegmentLearner.segment(r), [0, 0, 0, 0])
-            s[0 if ti else 2] += 1
-            s[1 if ti else 3] += yi
-        nt, nc = sum(t), len(t) - sum(t)
-        rt = sum(yi for yi, ti in zip(y, t, strict=True) if ti) / nt
-        rc = sum(yi for yi, ti in zip(y, t, strict=True) if not ti) / nc
-        a = self.prior
-        self.relative = {}
-        for k, s in cells.items():
-            pt = (s[1] + a * rt) / (s[0] + a)
-            pc = (s[3] + a * rc) / (s[2] + a)
-            self.relative[k] = (pt - pc) / pc if pc > 0 else 0.0
-        self.default = (rt - rc) / rc if rc else 0.0
+        r = segment_responses([self.segment(x) for x in X], t, y, self.prior)
+        self.relative, self.default = r["relative"], r["relative_default"]
         return self
 
     def effect(self, X) -> list[float]:
-        return [p * self.relative.get(SegmentLearner.segment(r), self.default)
+        return [p * self.relative.get(self.segment(r), self.default)
                 for r, p in zip(X, self.risk.risk(X), strict=True)]
