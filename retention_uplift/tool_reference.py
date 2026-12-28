@@ -1,7 +1,7 @@
 """
 Python's answers for the browser page, on its sample file, so tests/js/check_engine.mjs can hold web/engine.js to
 them. Same encoding, same deterministic folds (within each arm, the i-th person in file order goes to fold i mod 5),
-same penalised logistic regression (learners.Logit), same estimators (evaluate.ipw_prevented, economics).
+same six methods and estimators (compare.py). ``evidence`` writes what the page quotes from the simulations.
 """
 
 from __future__ import annotations
@@ -12,21 +12,22 @@ import math
 import sys
 from collections import Counter
 
-from . import economics
-from .evaluate import ipw_prevented, treat_top
-from .learners import Logit
+from .compare import balance, compare_methods, profile, score_methods
+from .evaluate import treat_top
 from .simulate import ROOT
 
 SAMPLE = ROOT / "web" / "sample_pilot.csv"
+EVIDENCE = ROOT / "web" / "evidence.json"
 CONFIG = {
     "treated": "treated", "left": "left_12m", "salary": "base_salary_eur",
     "features": ["compa_ratio", "engagement_score", "tenure_months", "months_since_promotion", "performance_rating",
                  "department", "contract_type"],
     "segments": ["months_since_promotion", "compa_ratio"],
-    "replacementShare": 0.21, "planCost": 600,
+    "describe": ["age", "gender", "compa_ratio", "department"],
 }
-SHARES = [round(0.1 * i, 1) for i in range(1, 11)]
-PRIOR = 30
+# power.py's names for the methods the page calls by a key
+POWER_NAMES = {"risk": "Risk model", "t": "T-learner", "x": "X-learner", "forest": "Uplift forest",
+               "segments": "Pre-named segments", "rule": "Risk x segment response"}
 
 
 def is_numeric(values: list[str]) -> bool:
@@ -91,54 +92,42 @@ def run() -> dict:
     c = CONFIG
     t = [int(r[c["treated"]]) for r in rows]
     y = [int(r[c["left"]]) for r in rows]
-    sal = [float(r[c["salary"]]) for r in rows]
+    salary = [float(r[c["salary"]]) for r in rows]
     fspecs = [spec(rows, col) for col in c["features"]]
     X = [encode(r, fspecs) for r in rows]
     seg = segmenter(rows, [spec(rows, col) for col in c["segments"]])
-    keys = [seg(r) for r in rows]
+    scores = score_methods(X, [seg(r) for r in rows], t, y)
 
-    seen = [0, 0]
-    fold = []
-    for ti in t:
-        fold.append(seen[ti] % 5)
-        seen[ti] += 1
+    traits = []
+    for d in (spec(rows, col) for col in c["describe"]):
+        if d["type"] == "numeric":
+            traits.append([float(r[d["col"]]) for r in rows])
+        else:
+            traits += [[float(r[d["col"]] == lv) for r in rows] for lv in (d["levels"][1:] if len(d["levels"]) == 2 else d["levels"])]
 
-    risk = [0.0] * len(rows)
-    score = [0.0] * len(rows)
-    for k in range(5):
-        train = [i for i in range(len(rows)) if fold[i] != k]
-        test = [i for i in range(len(rows)) if fold[i] == k]
-        control = [i for i in train if not t[i]]
-        model = Logit(1.0).fit([X[i] for i in control], [y[i] for i in control])
-        cells: dict = {}
-        for i in train:
-            s = cells.setdefault(keys[i], [0, 0, 0, 0])
-            s[0 if t[i] else 2] += 1
-            s[1 if t[i] else 3] += y[i]
-        tr_t = [t[i] for i in train]
-        tr_y = [y[i] for i in train]
-        rt = sum(yi for yi, ti in zip(tr_y, tr_t, strict=True) if ti) / sum(tr_t)
-        rc = sum(yi for yi, ti in zip(tr_y, tr_t, strict=True) if not ti) / (len(tr_t) - sum(tr_t))
-        rel = {}
-        for key, s in cells.items():
-            pt = (s[1] + PRIOR * rt) / (s[0] + PRIOR)
-            pc = (s[3] + PRIOR * rc) / (s[2] + PRIOR)
-            rel[key] = (pt - pc) / pc if pc > 0 else 0.0
-        fallback = (rt - rc) / rc if rc else 0.0
-        for i, p in zip(test, model.predict([X[i] for i in test]), strict=True):
-            risk[i] = p
-            score[i] = p * rel.get(keys[i], fallback)
+    return {"config": c, "overall": diff_ci(t, y),
+            "scores": {m: v[:40] for m, v in scores.items()},
+            "methods": compare_methods(X, [], t, y, salary, scores=scores),
+            "balance": balance(traits, t),
+            "profile": {m: profile(traits, treat_top(v, 0.2)) for m, v in scores.items()}}
 
-    curve = []
-    for share in SHARES:
-        pr = treat_top([-v for v in risk], share)
-        ps = treat_top(score, share)
-        a, ase = ipw_prevented(pr, t, y)
-        b, bse = ipw_prevented(ps, t, y)
-        curve.append({"share": share, "risk": a, "risk_se": ase, "rule": b, "rule_se": bse,
-                      "netRule": economics.ipw_net_value(ps, t, y, sal, c["replacementShare"], c["planCost"])})
-    return {"config": c, "overall": diff_ci(t, y), "risk_first10": risk[:10], "score_first10": score[:10],
-            "curve": curve}
+
+def evidence() -> dict:
+    """What the page quotes from the simulations: the share of the best possible result each method reaches
+    (power.json), and what keeping the best-looking method delivers (choosing.json)."""
+    power = json.loads((ROOT / "reports" / "power.json").read_text(encoding="utf-8"))
+    choosing = json.loads((ROOT / "reports" / "choosing.json").read_text(encoding="utf-8"))
+    return {"source": "reports/power.json and reports/choosing.json, simulated pilots",
+            "share": power["share_treated"],
+            "reached": {n: {"pilots": s["pilots"],
+                            **{k: round(s["models"][name]["mean"], 3) for k, name in POWER_NAMES.items()}}
+                        for n, s in power["sizes"].items()},
+            "choosing": choosing["sizes"]}
+
+
+def write_evidence() -> None:
+    EVIDENCE.write_text(json.dumps(evidence(), indent=1) + "\n", encoding="utf-8")
+    print(f"wrote {EVIDENCE.relative_to(ROOT)}")
 
 
 def main() -> None:

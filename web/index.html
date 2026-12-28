@@ -9,7 +9,8 @@
 <link rel="stylesheet" href="design/strumenti.css">
 <style>
   #colonne, #risultati { display: none; }
-  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; } td.num { white-space: nowrap; }
+  #risultati .s-table th { white-space: normal; vertical-align: bottom; }
   .s-table th:first-child, .s-table td:first-child { text-align: left; }
   .note { color: var(--muted); font-size: 14px; margin-top: 10px; }
   .rules { border-left: 4px solid var(--warn); background: var(--warn-wash); border-radius: var(--radius-s); padding: 14px 18px; }
@@ -17,7 +18,26 @@
   .checks { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 8px; }
   .checks label { display: inline-flex; gap: 6px; align-items: center; min-height: 32px; }
   .group-title { font-weight: 600; margin-top: 18px; }
-  .row-best td { font-weight: 600; }
+  .row-best td { font-weight: 600; background: var(--accent-wash); }
+  .s-table td:first-child { min-width: 9em; }
+  .far { color: var(--warn); font-weight: 600; }
+  #equilibrio { margin: 0 0 20px; }
+  .picks { display: flex; flex-wrap: wrap; gap: 12px 20px; margin-bottom: 16px; }
+  .picks label { font-weight: 600; font-size: 15px; display: grid; gap: 6px; flex: 0 1 320px; } .picks label + label { flex-basis: 140px; }
+  .says { margin: 14px 0 18px; padding: 4px 18px; border-left: 4px solid var(--accent); background: var(--accent-wash); border-radius: var(--radius-s); }
+  .says p { margin: 10px 0; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 14px; color: var(--ink-2); margin-bottom: 8px; } .legend span { display: inline-flex; gap: 8px; align-items: center; }
+  .chart svg { display: block; max-width: 100%; height: auto; font: 400 13px var(--font); }
+  .chart text { fill: var(--muted); } .chart .name { fill: var(--ink); font-size: 15px; paint-order: stroke; stroke: var(--surface); stroke-width: 5px; } .chart .strong { font-weight: 700; }
+  .grid { stroke: var(--line-soft); } .zero { stroke: var(--ink-2); stroke-width: 1.5; } .chosen { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 2 4; }
+  .whisker { stroke-width: 3; stroke-linecap: round; } .whisker.main { stroke: var(--accent); } .whisker.other { stroke: var(--muted); opacity: .55; }
+  .dot { stroke: var(--surface); stroke-width: 2; } .dot.main { fill: var(--accent); } .dot.other { fill: var(--muted); }
+  .curve { fill: none; stroke-width: 2; stroke-linejoin: round; } .curve.main { stroke: var(--accent); stroke-width: 3; } .curve.risk { stroke: var(--ink); }
+  .curve.random { stroke: var(--ink-2); stroke-dasharray: 5 5; } .curve.rest { stroke: var(--muted); stroke-width: 1.5; opacity: .55; }
+  .band { fill: var(--accent); opacity: .13; } .hit { fill: transparent; } .hit:hover { fill: var(--accent); fill-opacity: .06; }
+  #tip { position: fixed; z-index: 20; max-width: 320px; white-space: pre-line; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 14px; line-height: 1.45; padding: 8px 12px; border-radius: 10px; } #tip[hidden] { display: none; }
+  details summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; color: var(--accent); margin-top: 6px; }
+  dl { margin: 0; } dt { font-weight: 600; margin-top: 10px; } dd { margin: 2px 0 0; color: var(--ink-2); }
   .s-fields input { font-variant-numeric: tabular-nums; }
   @media print { #carica, #colonne, .s-privacy, .s-actions { display: none !important; } #risultati { display: block !important; } }
 </style>
@@ -70,12 +90,17 @@
       <div class="s-field"><label for="sostituzione" data-i18n="repl">Cost of one resignation (% of annual pay)</label><input id="sostituzione" type="number" min="0" step="1" value="21"><small data-i18n="replHint">21% is the typical figure in Boushey and Glynn (2012)</small></div>
       <div class="s-field" id="campo-stip"><label for="stipendio" data-i18n="avgPay">Average annual pay (€)</label><input id="stipendio" type="number" min="0" step="1000" value="35000"><small data-i18n="avgPayHint">Used when the file has no pay column</small></div>
     </div>
+    <div class="s-fields">
+      <div class="s-field"><label for="metodo" data-i18n="method">Your method</label><select id="metodo" data-pick="method"></select><small data-i18n="methodHint">Name it before you see the results</small></div>
+      <div class="s-field"><label for="quota" data-i18n="share">Offered to</label><select id="quota" data-pick="share"></select><small data-i18n="shareHint">The share of people your budget covers</small></div>
+    </div>
     <div class="s-actions"><button type="button" class="s-btn is-primary" id="calcola" data-i18n="run">Show the results</button></div>
     <div class="s-msg is-info" id="avviso" role="status"></div>
   </section>
 
   <section id="risultati" aria-live="polite">
     <div class="s-kpis" id="kpis"></div>
+    <div class="s-msg" id="equilibrio"></div>
 
     <section class="s-card" aria-labelledby="h-seg">
       <h2 id="h-seg" data-i18n="segResTitle">Where it works and where it does not</h2>
@@ -84,28 +109,55 @@
       <p class="note" data-i18n="segNote">A negative effect means fewer resignations with the programme. The adjusted p-value corrects for testing several segments at once (Holm): below 0.05 is a finding, above it a hypothesis for the next wave.</p>
     </section>
 
+    <section class="s-card" aria-labelledby="h-metodi">
+      <h2 id="h-metodi" data-i18n="cmpTitle">Six ways to choose, compared</h2>
+      <p class="s-sub" data-i18n="cmpSub"></p>
+      <div class="picks">
+        <label><span data-i18n="method">Your method</span><select class="s-select" data-pick="method"></select></label>
+        <label><span data-i18n="share">Offered to</span><select class="s-select" data-pick="share"></select></label>
+      </div>
+      <div class="chart" id="graf-metodi"></div>
+      <div class="says" id="verdetto"></div>
+      <div class="s-table-wrap" tabindex="0" role="region" data-i18n-attr="aria-label:cmpTitle"><table class="s-table" id="tab-metodi"></table></div>
+      <p class="note" id="nota-metodi"></p>
+      <details><summary data-i18n="aboutMethods">What each method does</summary><dl id="cosa-fanno"></dl></details>
+    </section>
+
     <section class="s-card" aria-labelledby="h-curve">
       <h2 id="h-curve" data-i18n="curveTitle">How many to offer it to</h2>
-      <p class="s-sub" data-i18n="curveSub">Resignations prevented per 1,000 employees, against offering it to nobody, if the programme went to the given share of people, chosen two ways. Every person is scored by models that never saw them (five-fold cross-fitting).</p>
-      <div class="s-table-wrap" tabindex="0" role="region" data-i18n-attr="aria-label:curveTitle"><table class="s-table" id="tab-curve"></table></div>
-      <p class="note" id="best-note"></p>
-      <div class="rules" style="margin-top:16px">
+      <p class="s-sub" data-i18n="curveSub"></p>
+      <div class="legend" id="leg-curva"></div>
+      <div class="chart" id="graf-curva"></div>
+      <div class="says" id="best-note"></div>
+      <div class="s-table-wrap" tabindex="0" role="region" data-i18n-attr="aria-label:curveTitle"><table class="s-table" id="tab-curva"></table></div>
+    </section>
+
+    <section class="s-card" id="chi" aria-labelledby="h-chi">
+      <h2 id="h-chi" data-i18n="whoTitle">Who would be chosen</h2>
+      <p class="s-sub" id="chi-sub"></p>
+      <div class="s-table-wrap" tabindex="0" role="region" data-i18n-attr="aria-label:whoTitle"><table class="s-table" id="tab-chi"></table></div>
+      <p class="note"><span data-i18n="whoMore"></span> <span data-i18n="whoNote"></span></p>
+    </section>
+
+    <section class="s-card">
+      <div class="rules">
         <strong data-i18n="rulesTitle">Before acting on it</strong>
         <ul>
-          <li data-i18n="rule1">One pilot overstates what any rule will deliver: the rule is chosen and judged on the same people. Confirm it on a second wave before rolling it out.</li>
+          <li data-i18n="rule1">The best method and the best share on one pilot are partly the luckiest, so their figures promise too much. Confirm your choice on a second wave before rolling it out.</li>
           <li data-i18n="rule2">Use it to decide the order and size of a supportive offer, never to withhold pay, promotion or development from anyone.</li>
           <li data-i18n-html="rule3">A rule that allocates something at work is high-risk under the AI Act if a model decides it: see the <a href="https://github.com/D0M3N1C0X/ai-act-hr-readiness-kit">AI Act HR readiness kit</a>.</li>
         </ul>
       </div>
     </section>
 
-    <div class="s-actions"><button type="button" class="s-btn" id="stampa" data-i18n="print">Print</button></div>
+    <div class="s-actions"><button type="button" class="s-btn is-primary" id="excel" data-i18n="excel">Download the results in Excel</button><button type="button" class="s-btn" id="stampa" data-i18n="print">Print</button></div>
   </section>
 
   <footer class="s-foot">
     <p data-i18n-html="foot">The calculations are the same as the <a href="https://github.com/D0M3N1C0X/retention-uplift">repository's</a>, checked against its Python on every change. Built by Domenico Perroni.</p>
   </footer>
 </div>
+<div id="tip" role="status" hidden></div>
 <script type="module" src="app.js"></script>
 </body>
 </html>

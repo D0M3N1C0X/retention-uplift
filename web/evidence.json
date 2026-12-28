@@ -1,0 +1,158 @@
+{
+ "source": "reports/power.json and reports/choosing.json, simulated pilots",
+ "share": 0.2,
+ "reached": {
+  "1000": {
+   "pilots": 30,
+   "risk": 0.489,
+   "t": 0.408,
+   "x": 0.358,
+   "forest": 0.348,
+   "segments": 0.481,
+   "rule": 0.484
+  },
+  "3443": {
+   "pilots": 30,
+   "risk": 0.546,
+   "t": 0.455,
+   "x": 0.41,
+   "forest": 0.464,
+   "segments": 0.555,
+   "rule": 0.567
+  },
+  "10000": {
+   "pilots": 12,
+   "risk": 0.57,
+   "t": 0.493,
+   "x": 0.458,
+   "forest": 0.561,
+   "segments": 0.583,
+   "rule": 0.602
+  },
+  "30000": {
+   "pilots": 6,
+   "risk": 0.581,
+   "t": 0.573,
+   "x": 0.553,
+   "forest": 0.657,
+   "segments": 0.603,
+   "rule": 0.634
+  }
+ },
+ "choosing": {
+  "1000": {
+   "pilots": 100,
+   "kept_promised": 18.35,
+   "kept_delivered": 9.05,
+   "kept_was_best": 24,
+   "named_promised": 8.14,
+   "named_delivered": 9.7,
+   "named_better_than_kept": 55,
+   "named_same_as_kept": 19,
+   "clear_wins": 0,
+   "clear_wins_true": 0,
+   "methods": {
+    "risk": {
+     "kept": 27,
+     "delivered": 9.84
+    },
+    "t": {
+     "kept": 15,
+     "delivered": 8.23
+    },
+    "x": {
+     "kept": 12,
+     "delivered": 7.15
+    },
+    "forest": {
+     "kept": 6,
+     "delivered": 6.97
+    },
+    "segments": {
+     "kept": 21,
+     "delivered": 9.33
+    },
+    "rule": {
+     "kept": 19,
+     "delivered": 9.7
+    }
+   }
+  },
+  "3443": {
+   "pilots": 100,
+   "kept_promised": 14.73,
+   "kept_delivered": 10.07,
+   "kept_was_best": 24,
+   "named_promised": 9.53,
+   "named_delivered": 10.89,
+   "named_better_than_kept": 64,
+   "named_same_as_kept": 20,
+   "clear_wins": 1,
+   "clear_wins_true": 0,
+   "methods": {
+    "risk": {
+     "kept": 27,
+     "delivered": 10.81
+    },
+    "t": {
+     "kept": 23,
+     "delivered": 9.1
+    },
+    "x": {
+     "kept": 9,
+     "delivered": 8.04
+    },
+    "forest": {
+     "kept": 9,
+     "delivered": 9.28
+    },
+    "segments": {
+     "kept": 12,
+     "delivered": 10.36
+    },
+    "rule": {
+     "kept": 20,
+     "delivered": 10.89
+    }
+   }
+  },
+  "10000": {
+   "pilots": 20,
+   "kept_promised": 13.12,
+   "kept_delivered": 11.34,
+   "kept_was_best": 5,
+   "named_promised": 9.78,
+   "named_delivered": 12.02,
+   "named_better_than_kept": 13,
+   "named_same_as_kept": 4,
+   "clear_wins": 0,
+   "clear_wins_true": 0,
+   "methods": {
+    "risk": {
+     "kept": 8,
+     "delivered": 11.26
+    },
+    "t": {
+     "kept": 3,
+     "delivered": 9.89
+    },
+    "x": {
+     "kept": 0,
+     "delivered": 8.98
+    },
+    "forest": {
+     "kept": 2,
+     "delivered": 10.77
+    },
+    "segments": {
+     "kept": 3,
+     "delivered": 11.57
+    },
+    "rule": {
+     "kept": 4,
+     "delivered": 12.02
+    }
+   }
+  }
+ }
+}

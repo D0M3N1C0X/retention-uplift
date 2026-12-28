@@ -148,6 +148,25 @@ one pilot. It should keep its risk model, name a few segments before the pilot f
 say (here: time since promotion, pay against band, engagement), measure the plan's effect in each, and drop the
 segments where the plan does nothing. Pooling pilots across years or entities is what makes a forest worth it.
 
+## Why not keep the method that looks best?
+
+A team can run all six methods on its pilot, and the [browser tool](https://d0m3n1c0x.github.io/retention-uplift/tool/)
+does. The tempting next step is to keep the winner. On fresh simulated pilots
+([`choosing.py`](../retention_uplift/choosing.py)), with 20% of people offered the plan:
+
+| Pilot size | Pilots | The winner promises | The winner delivers | Risk x segment, named before | Highest risk first, named before | Pilots where the winner was truly best | Pilots where risk x segment beat the winner |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1,000 | 100 | 18.4 | 9.1 | 9.7 | 9.8 | 24 | 55 |
+| 3,443 | 100 | 14.7 | 10.1 | 10.9 | 10.8 | 24 | 64 |
+| 10,000 | 20 | 13.1 | 11.3 | 12.0 | 11.3 | 5 | 13 |
+
+Middle columns: resignations prevented per 1,000 people. At 3,443 people the winner promises
+14.7 and delivers 10.1, less than either method named before the pilot,
+and it is truly the best of the six in 24 pilots of 100. The noise in one pilot is larger than the
+distance between the methods, so the winner is mostly the luckiest. Across those 100 pilots a method beat highest
+risk first after Holm's correction once, and that win was false. **Name the method before the pilot, and read the comparison as a check on it.**
+Naming risk x segment rather than plain risk is worth little at this size: 10.9 against 10.8.
+
 ## The segments, as the pilot measures them
 
 | Segment, named before the pilot | People | Resignations without the plan | Effect, pilot | 95% interval | Effect, true |

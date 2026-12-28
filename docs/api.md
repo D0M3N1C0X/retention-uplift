@@ -28,22 +28,23 @@ risk model), one score per row.
 | `TLearner(l2=1.0)` | One logistic regression per arm; effect is the difference. |
 | `XLearner(l2=1.0, l2_effect=50.0)` | Kunzel et al. (2019): imputed individual effects, regressed per arm and blended. |
 | `UpliftForest(n_trees=100, max_depth=4, min_leaf=40, n_bins=12, mtry=None, prior=10.0, seed=7)` | Honest causal forest after Wager and Athey (2018). |
-| `SegmentLearner(prior=30.0)` | The pilot's effect in pre-named segments, shrunk to the mean. Feature contract below. |
-| `RiskTimesResponse(l2=1.0, prior=30.0)` | Individual risk times the segment's relative effect: the rule this repository recommends at pilot scale. Feature contract below. |
+| `SegmentLearner(prior=30.0, segment=None)` | The pilot's effect in pre-named segments, shrunk to the mean. Feature contract below. |
+| `RiskTimesResponse(l2=1.0, prior=30.0, segment=None)` | Individual risk times the segment's relative effect: the rule this repository recommends at pilot scale. Feature contract below. |
 
-**Feature contract for the segment rules.** `SegmentLearner` and
+**Feature contract for the segment rules.** Pass `segment`, a function from a row
+to a segment (any hashable value), to use your own. Without it `SegmentLearner` and
 `RiskTimesResponse` read the first four columns as `compa_ratio`,
 `engagement_score` (0-100), `tenure_months`, `months_since_promotion`, in that
 order, and cut segments at two years since promotion, 0.90 of band, and
 engagement below 50 / 50-74 / 75+. Name your segments before looking at
-outcomes; if these are not your segments, use the generic learners and
-`cross_fit`, or copy the class and change `segment()`.
+outcomes.
 
 ## Evaluation
 
 | Name | What it returns |
 |---|---|
 | `cross_fit(make, X, t, y, k=5, seed=11, method="effect")` | Out-of-fold scores: nobody is scored by a model that saw them. `make` is a zero-argument factory. Use `method="risk"` for `RiskModel`. |
+| `compare_methods(X, segments, t, y, salary=None, shares=...)` | The six methods on one pilot, cross-fitted: for each, its Qini coefficient and, per share of offers, resignations prevented (`prevented`, `se`), the paired difference from highest risk first (`gain`, `gain_se`, `p`, `p_holm`) and the annual pay of the resignations prevented (`pay`, `pay_se`). `segments` is one hashable value per person. What the browser tool runs. |
 | `folds(t, k=5, seed=11)` | Fold number per person, stratified by arm. |
 | `treat_top(scores, share, ascending=True)` | 1/0 policy treating the top `share` by score (lowest first by default). |
 | `ipw_prevented(policy, t, y)` | Resignations prevented per person against treating nobody, and its standard error, estimated from the randomised pilot alone. |

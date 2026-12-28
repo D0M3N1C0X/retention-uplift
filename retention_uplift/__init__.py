@@ -7,6 +7,7 @@ See docs/api.md for the contract and docs/quickstart.md for a five-minute run.
 """
 
 from .analysis import diff_ci
+from .compare import compare_methods
 from .economics import break_even_effect, ipw_net_value, net_value
 from .evaluate import cross_fit, folds, ipw_exits, ipw_prevented, qini, qini_coefficient, treat_top
 from .learners import RiskModel, RiskTimesResponse, SegmentLearner, TLearner, UpliftForest, XLearner
@@ -23,6 +24,7 @@ __all__ = [
     "XLearner",
     "__version__",
     "break_even_effect",
+    "compare_methods",
     "cross_fit",
     "diff_ci",
     "folds",

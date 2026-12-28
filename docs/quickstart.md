@@ -56,8 +56,9 @@ Read the result the way the [playbook](playbook.md) does:
   not by model scores. At pilot scale the flexible models usually lose to
   risk times segment response; this repository's simulation shows when that
   flips (around 30,000 people).
-- One pilot overstates what any rule will deliver, because the rule was chosen
-  on the same data. Confirm on a fresh wave before scaling, and measure
+- Name the rule before you look. The best-looking of several rules on one pilot
+  promises more than it delivers (14.7 against 10.1 resignations prevented per
+  1,000 in our simulations). Confirm on a fresh wave before scaling, and measure
   take-up from day one: a plan nobody receives prevents nothing.
 
 No pilot yet? The [browser tool](https://d0m3n1c0x.github.io/retention-uplift/tool/)

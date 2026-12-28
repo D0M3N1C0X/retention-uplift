@@ -33,11 +33,13 @@ jobs:
         run: python3 -m unittest discover -s tests -v
       - name: The browser page's engine gives Python's answers
         run: node tests/js/check_engine.mjs
+      - name: The results workbook
+        run: node tests/js/check_report.mjs
       - name: The browser tool reads files as Excel saves them
         run: node tests/js/check_table.mjs
       - name: Simulate, analyse, follow up and report (no dependencies to install)
         run: python3 -m retention_uplift all
       - name: Check the outputs are reproducible from the seed
         run: |
-          git diff --exit-code --stat -- data reports docs/model_card.md deliverables/brief.html \
+          git diff --exit-code --stat -- data reports docs/model_card.md deliverables/brief.html web/evidence.json \
             || (echo "::error::Regenerating changed a committed output - the pipeline is not deterministic" && exit 1)

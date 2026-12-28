@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sys
 
-from . import analysis, brief, followup, model_card, power, report, simulate, takeup
+from . import analysis, brief, choosing, followup, model_card, power, report, simulate, takeup, tool_reference
 
 USAGE = """usage: python3 -m retention_uplift COMMAND
 
@@ -12,8 +12,9 @@ USAGE = """usage: python3 -m retention_uplift COMMAND
   analyse    fit every model on the pilot, write reports/results.json
   followup   play the confirmatory wave forward 200 times, write reports/followup.json
   power      repeat on many simulated pilots of several sizes (minutes), write reports/power.json
-  report     write the report and its figures, docs/model_card.md and deliverables/brief.html
-  all        simulate, analyse, follow up and report (power is kept from its last run)
+  choosing   play "keep the best-looking method" on simulated pilots (minutes), write reports/choosing.json
+  report     write the report and its figures, docs/model_card.md, deliverables/brief.html and web/evidence.json
+  all        simulate, analyse, follow up and report (power and choosing are kept from their last run)
 """
 
 
@@ -30,10 +31,13 @@ def main(argv: list[str] | None = None) -> int:
         followup.main()
     elif cmd == "power":
         power.main()
+    elif cmd == "choosing":
+        choosing.main()
     elif cmd == "report":
         report.main()
         model_card.main()
         brief.main()
+        tool_reference.write_evidence()
     elif cmd == "all":
         main(["simulate"])
         main(["analyse"])

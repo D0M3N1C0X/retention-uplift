@@ -1,0 +1,120 @@
+{
+  "share": 0.2,
+  "named": "rule",
+  "sizes": {
+    "1000": {
+      "pilots": 100,
+      "kept_promised": 18.35,
+      "kept_delivered": 9.05,
+      "kept_was_best": 24,
+      "named_promised": 8.14,
+      "named_delivered": 9.7,
+      "named_better_than_kept": 55,
+      "named_same_as_kept": 19,
+      "clear_wins": 0,
+      "clear_wins_true": 0,
+      "methods": {
+        "risk": {
+          "kept": 27,
+          "delivered": 9.84
+        },
+        "t": {
+          "kept": 15,
+          "delivered": 8.23
+        },
+        "x": {
+          "kept": 12,
+          "delivered": 7.15
+        },
+        "forest": {
+          "kept": 6,
+          "delivered": 6.97
+        },
+        "segments": {
+          "kept": 21,
+          "delivered": 9.33
+        },
+        "rule": {
+          "kept": 19,
+          "delivered": 9.7
+        }
+      }
+    },
+    "3443": {
+      "pilots": 100,
+      "kept_promised": 14.73,
+      "kept_delivered": 10.07,
+      "kept_was_best": 24,
+      "named_promised": 9.53,
+      "named_delivered": 10.89,
+      "named_better_than_kept": 64,
+      "named_same_as_kept": 20,
+      "clear_wins": 1,
+      "clear_wins_true": 0,
+      "methods": {
+        "risk": {
+          "kept": 27,
+          "delivered": 10.81
+        },
+        "t": {
+          "kept": 23,
+          "delivered": 9.1
+        },
+        "x": {
+          "kept": 9,
+          "delivered": 8.04
+        },
+        "forest": {
+          "kept": 9,
+          "delivered": 9.28
+        },
+        "segments": {
+          "kept": 12,
+          "delivered": 10.36
+        },
+        "rule": {
+          "kept": 20,
+          "delivered": 10.89
+        }
+      }
+    },
+    "10000": {
+      "pilots": 20,
+      "kept_promised": 13.12,
+      "kept_delivered": 11.34,
+      "kept_was_best": 5,
+      "named_promised": 9.78,
+      "named_delivered": 12.02,
+      "named_better_than_kept": 13,
+      "named_same_as_kept": 4,
+      "clear_wins": 0,
+      "clear_wins_true": 0,
+      "methods": {
+        "risk": {
+          "kept": 8,
+          "delivered": 11.26
+        },
+        "t": {
+          "kept": 3,
+          "delivered": 9.89
+        },
+        "x": {
+          "kept": 0,
+          "delivered": 8.98
+        },
+        "forest": {
+          "kept": 2,
+          "delivered": 10.77
+        },
+        "segments": {
+          "kept": 3,
+          "delivered": 11.57
+        },
+        "rule": {
+          "kept": 4,
+          "delivered": 12.02
+        }
+      }
+    }
+  }
+}
