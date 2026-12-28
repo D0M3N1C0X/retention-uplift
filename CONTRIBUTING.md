@@ -21,6 +21,8 @@ python3 -m retention_uplift all              # simulate, analyse and report, no 
 python3 -m unittest discover -s tests        # the test suite
 node tests/js/check_engine.mjs               # the browser page gives Python's answers
 node tests/js/check_report.mjs               # the Excel workbook
+npm ci && npx playwright install chromium    # once, for the next line
+npm run test:e2e                             # the page in a real browser
 pip install ruff==0.16.10 && ruff check .    # style
 ```
 

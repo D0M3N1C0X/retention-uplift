@@ -12,6 +12,8 @@ Fixed:
 
 Added:
 
+- **The page is opened in a browser in CI**: the simulated pilot, the Excel file, a phone. Playwright serves only these
+  tests; the package and the page still have no dependencies.
 - **Six methods compared in the browser tool**, not one: highest risk first, T-learner, X-learner, uplift forest, segment
   effect, risk x segment response. Each has its interval and a paired test against highest risk first, at any share of
   offers. The forest grows the same trees as Python's.
